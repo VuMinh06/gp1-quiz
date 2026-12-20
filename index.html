@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>Giải Phẫu I — Quiz Active Recall</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface-2: #21262d;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --accent-soft: rgba(88, 166, 255, 0.14);
+    --green: #3fb950;
+    --green-soft: rgba(63, 185, 80, 0.15);
+    --red: #f85149;
+    --red-soft: rgba(248, 81, 73, 0.15);
+    --amber: #d29922;
+    --amber-soft: rgba(210, 153, 34, 0.16);
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .app {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 16px 14px 40px;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .brand p {
+    margin: 2px 0 0;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .btn, .pill, .tab {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 9px 13px;
+    min-height: 44px;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .btn:hover, .pill:hover, .tab:hover {
+    border-color: var(--muted);
+  }
+
+  .btn:focus-visible, .pill:focus-visible, .tab:focus-visible,
+  select:focus-visible, input:focus-visible, .opt:focus-visible, .flashcard:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.82rem;
+    min-height: 36px;
+    padding: 6px 10px;
+  }
+
+  .btn-accent {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .btn-flag.active {
+    background: var(--amber-soft);
+    border-color: var(--amber);
+    color: var(--amber);
+  }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .tab {
+    background: var(--surface);
+    font-weight: 600;
+  }
+
+  .tab.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .pill {
+    min-height: 38px;
+    padding: 6px 12px;
+    font-size: 0.85rem;
+    border-radius: 999px;
+    background: var(--surface);
+  }
+
+  .pill.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .pill.review.active {
+    background: var(--amber-soft);
+    border-color: var(--amber);
+    color: var(--amber);
+  }
+
+  .select-wrap {
+    flex: 1 1 240px;
+    min-width: 0;
+  }
+
+  select, .jump-input {
+    width: 100%;
+    min-height: 44px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 8px 12px;
+    font: inherit;
+    font-size: 0.9rem;
+  }
+
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .stats-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .stat-ok { color: var(--green); font-weight: 600; }
+  .stat-bad { color: var(--red); font-weight: 600; }
+  .stat-accent { color: var(--accent); font-weight: 600; }
+  .stat-amber { color: var(--amber); font-weight: 600; }
+
+  .progress {
+    width: 100%;
+    height: 4px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    transition: width 0.2s ease;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 18px;
+    margin-bottom: 12px;
+  }
+
+  .flashcard {
+    cursor: pointer;
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .badge {
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  .badge-accent {
+    background: var(--accent-soft);
+    border-color: rgba(88, 166, 255, 0.35);
+    color: var(--accent);
+  }
+
+  .badge-amber {
+    background: var(--amber-soft);
+    border-color: rgba(210, 153, 34, 0.45);
+    color: var(--amber);
+  }
+
+  .badge-practice {
+    background: rgba(139, 148, 158, 0.14);
+    border-color: rgba(139, 148, 158, 0.35);
+    color: var(--text);
+  }
+
+  .question {
+    font-size: 1.08rem;
+    font-weight: 600;
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  .answer-box {
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+    font-size: 0.96rem;
+    color: var(--text);
+  }
+
+  .answer-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 8px;
+  }
+
+  .answer-list {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .answer-single {
+    margin: 0;
+  }
+
+  .flip-hint {
+    margin-top: auto;
+    padding-top: 8px;
+    font-size: 0.85rem;
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: 16px;
+  }
+
+  .opt {
+    width: 100%;
+    text-align: left;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    padding: 12px 13px;
+    min-height: 48px;
+    font: inherit;
+    font-size: 0.95rem;
+    line-height: 1.45;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .opt:hover:not(:disabled) {
+    border-color: var(--muted);
+  }
+
+  .opt:disabled {
+    cursor: default;
+  }
+
+  .opt-key {
+    flex: 0 0 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .opt.correct {
+    background: var(--green-soft);
+    border-color: var(--green);
+  }
+  .opt.correct .opt-key {
+    background: var(--green);
+    border-color: var(--green);
+    color: #0d1117;
+  }
+
+  .opt.wrong {
+    background: var(--red-soft);
+    border-color: var(--red);
+  }
+  .opt.wrong .opt-key {
+    background: var(--red);
+    border-color: var(--red);
+    color: #0d1117;
+  }
+
+  .opt.selected {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+  .opt.selected .opt-key {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0d1117;
+  }
+
+  .feedback {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    border: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .feedback.ok { border-color: rgba(63, 185, 80, 0.5); color: var(--green); }
+  .feedback.bad { border-color: rgba(248, 81, 73, 0.5); color: var(--red); }
+  .feedback.info { border-color: rgba(88, 166, 255, 0.45); color: var(--accent); }
+  .feedback-note { margin-top: 4px; color: var(--text); }
+
+  .controls {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .jump-row {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .jump-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .jump-input {
+    width: 72px;
+    min-height: 36px;
+    padding: 4px 8px;
+    text-align: center;
+    font-size: 0.85rem;
+  }
+
+  .empty {
+    text-align: center;
+    padding: 36px 18px;
+    color: var(--muted);
+  }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 520px) {
+    .app { padding: 12px 10px 32px; }
+    .card { padding: 16px 14px; }
+    .question { font-size: 1rem; }
+    .controls { grid-template-columns: 1fr 1fr; }
+    .controls .btn-flag { grid-column: 1 / -1; order: -1; }
+    .kbd-hint { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <h1>Giải Phẫu I — Active Recall</h1>
+      <p>41 OSPE Flashcard · 187 MCQ có đáp án · 210 MCQ tự luyện</p>
+    </div>
+    <button type="button" class="btn btn-ghost" id="btn-reset-all" title="Xóa toàn bộ tiến độ lưu trên máy">Xóa tiến độ</button>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Chế độ ôn tập">
+    <button type="button" role="tab" class="tab" id="tab-ospe" aria-selected="true">OSPE Flashcard (41)</button>
+    <button type="button" role="tab" class="tab" id="tab-mcq" aria-selected="false">MCQ Trắc nghiệm (397)</button>
+  </nav>
+
+  <section id="view-ospe" aria-labelledby="tab-ospe">
+    <div class="toolbar" id="ospe-regions"></div>
+    <div class="toolbar">
+      <button type="button" class="pill review" id="ospe-filter-flag">Cần xem lại (0)</button>
+      <button type="button" class="btn" id="ospe-shuffle">Xáo trộn</button>
+      <button type="button" class="btn btn-ghost hidden" id="ospe-unshuffle">Thứ tự gốc</button>
+    </div>
+    <div class="stats">
+      <span id="ospe-pos">0 / 0</span>
+      <span id="ospe-status"></span>
+    </div>
+    <div class="progress"><div class="progress-bar" id="ospe-progress"></div></div>
+
+    <div id="ospe-stage"></div>
+
+    <div class="controls" id="ospe-controls">
+      <button type="button" class="btn" id="ospe-prev">← Trước</button>
+      <button type="button" class="btn btn-flag" id="ospe-flag">Chưa thuộc / Cần xem lại</button>
+      <button type="button" class="btn" id="ospe-next">Sau →</button>
+    </div>
+    <div class="jump-row">
+      <span class="kbd-hint">Phím tắt: Space/Enter lật thẻ · ←/→ chuyển câu · F đánh dấu xem lại</span>
+      <button type="button" class="btn btn-accent" id="ospe-flip-btn" style="min-height:36px;padding:6px 12px;font-size:0.84rem;">Lật xem đáp án</button>
+    </div>
+  </section>
+
+  <section id="view-mcq" class="hidden" aria-labelledby="tab-mcq">
+    <div class="toolbar" id="mcq-modes"></div>
+    <div class="toolbar">
+      <div class="select-wrap">
+        <select id="mcq-part" aria-label="Lọc theo chuyên đề"></select>
+      </div>
+      <button type="button" class="pill review" id="mcq-filter-flag">Cần xem lại (0)</button>
+      <button type="button" class="btn" id="mcq-shuffle">Xáo trộn</button>
+      <button type="button" class="btn btn-ghost hidden" id="mcq-unshuffle">Thứ tự gốc</button>
+      <button type="button" class="btn btn-ghost" id="mcq-reset-ans">Làm lại MCQ</button>
+    </div>
+
+    <div class="stats">
+      <span id="mcq-pos">0 / 0</span>
+      <div class="stats-group" id="mcq-score"></div>
+    </div>
+    <div class="progress"><div class="progress-bar" id="mcq-progress"></div></div>
+
+    <div id="mcq-stage"></div>
+
+    <div class="controls" id="mcq-controls">
+      <button type="button" class="btn" id="mcq-prev">← Trước</button>
+      <button type="button" class="btn btn-flag" id="mcq-flag">Chưa thuộc / Cần xem lại</button>
+      <button type="button" class="btn" id="mcq-next">Sau →</button>
+    </div>
+    <div class="jump-row">
+      <span class="kbd-hint">Phím tắt: A/B/C/D chọn đáp án · ←/→ chuyển câu · F đánh dấu xem lại</span>
+      <label class="jump-box" for="mcq-jump">
+        <span>Đi tới vị trí:</span>
+        <input type="number" min="1" id="mcq-jump" class="jump-input" aria-label="Đi tới câu số">
+      </label>
+    </div>
+  </section>
+</div>
+
+<script>
+const OSPE_DATA = [{"id":1,"region":"Chi trên","q":"Cơ tùy hành của ĐM nách","a":["Cơ quạ – cánh tay."]},{"id":2,"region":"Chi trên","q":"Cơ tùy hành của ĐM trụ","a":["Cơ gấp cổ tay trụ."]},{"id":3,"region":"Chi trên","q":"Cơ tùy hành của ĐM quay","a":["Cơ cánh tay quay."]},{"id":4,"region":"Chi trên","q":"Cơ tùy hành của ĐM cánh tay","a":["Cơ nhị đầu cánh tay."]},{"id":5,"region":"Chi trên","q":"TK chi phối vùng cánh tay trước","a":["TK cơ bì."]},{"id":6,"region":"Chi trên","q":"TK xuất phát từ bó sau đám rối TK cánh tay (nhánh tận)","a":["TK nách, TK quay."]},{"id":7,"region":"Chi trên","q":"TK chi phối bàn tay","a":["**Gan tay:** 3,5 ngón ngoài (kể từ ngón cái) do **TK giữa**; 1,5 ngón trong do **TK trụ**.","**Mu tay:** 2,5 (đến 3,5 phần gần) ngón ngoài do **TK quay**; 2,5 (hoặc 1,5) ngón trong do **TK trụ** *(riêng phần đầu xa đốt ngón II, III và nửa ngoài IV mặt mu do **TK giữa** cảm giác)*."]},{"id":8,"region":"Chi trên","q":"TK trong đám rối cánh tay vừa cảm giác, vừa vận động cho vùng cánh tay sau","a":["TK quay."]},{"id":9,"region":"Chi trên","q":"Các cơ ở thành ngực trước (nhóm nối chi trên – thành ngực)","a":["Cơ ngực lớn, cơ ngực bé *(và cơ dưới đòn, cơ răng trước)*."]},{"id":10,"region":"Chi trên","q":"Chi tiết đặc trưng ở mặt sau thân xương cánh tay","a":["Rãnh TK quay *(cho TK quay và ĐM cánh tay sâu đi qua)*."]},{"id":11,"region":"Chi trên","q":"Các nhánh của ĐM nách hay gặp trên mô hình","a":["ĐM mũ cánh tay sau, ĐM ngực ngoài *(ngoài ra ĐM nách còn các nhánh: ĐM ngực trên, ĐM cùng vai – ngực, ĐM dưới vai, ĐM mũ cánh tay trước)*."]},{"id":12,"region":"Chi trên","q":"Đốt giữa ngón tay có các gân cơ bám vào","a":["**Mặt gan tay:** 2 trẽ của **gân cơ gấp các ngón nông** *(bám vào 2 bên thân đốt giữa)*.","**Mặt mu tay:** **Dải giữa gân cơ duỗi các ngón** *(bám vào nền đốt giữa)*."]},{"id":13,"region":"Chi trên","q":"Đốt xa ngón tay có các gân cơ bám vào","a":["**Mặt gan tay:** **Gân cơ gấp các ngón sâu** *(ngón I: cơ gấp ngón cái dài)*.","**Mặt mu tay:** **2 dải bên gân cơ duỗi các ngón** *(ngón I: cơ duỗi ngón cái dài)*."]},{"id":14,"region":"Chi trên","q":"Liệt kê các TK hỗn hợp chi phối vùng cẳng tay","a":["TK giữa, TK trụ, TK quay."]},{"id":15,"region":"Chi trên","q":"Lỗ tam giác cánh tay – tam đầu","a":["**Giới hạn:** Bờ dưới cơ tròn lớn *(trên)*, bờ ngoài đầu dài cơ tam đầu cánh tay *(trong)*, thân xương cánh tay *(ngoài)*.","**Thành phần đi qua:** **TK quay** và **ĐM cánh tay sâu**."]},{"id":16,"region":"Chi trên","q":"Lỗ tứ giác (lỗ Velpeau)","a":["**Giới hạn:** Cơ tròn bé *(trên)*, cơ tròn lớn *(dưới)*, đầu dài cơ tam đầu cánh tay *(trong)*, cổ phẫu thuật xương cánh tay *(ngoài)*.","**Thành phần đi qua:** **TK nách** và **ĐM mũ cánh tay sau**."]},{"id":17,"region":"Chi trên","q":"Lỗ tam giác vai – tam đầu","a":["**Giới hạn:** Cơ tròn bé *(trên)*, cơ tròn lớn *(dưới)*, đầu dài cơ tam đầu cánh tay *(ngoài)*.","**Thành phần đi qua:** **ĐM mũ vai** *(nhánh của ĐM dưới vai)*."]},{"id":18,"region":"Chi trên","q":"Các dây TK chỉ có chức năng cảm giác hiện diện trên mô hình chi trên","a":["TK bì cánh tay trong, TK bì cẳng tay trong."]},{"id":19,"region":"Chi trên","q":"Các dây TK chi phối vận động các cơ vùng cẳng tay trước","a":["TK giữa *(6,5 cơ)* và TK trụ *(cơ gấp cổ tay trụ + 2 bó trong cơ gấp các ngón sâu)*."]},{"id":20,"region":"Chi trên","q":"Các cơ tạo nên thành trước hố nách","a":["**Cơ ngực lớn, cơ ngực bé, cơ dưới đòn** *(cùng mạc đòn – ngực)*."]},{"id":21,"region":"Chi trên","q":"Dây TK chi phối vận động cơ duỗi ngón cái dài và cơ dạng ngón cái dài","a":["TK quay *(nhánh TK gian cốt sau)*."]},{"id":22,"region":"Chi dưới","q":"Cơ tùy hành của ĐM đùi","a":["Cơ may."]},{"id":23,"region":"Chi dưới","q":"Cơ tùy hành của ĐM chày sau","a":["Đi sát **mặt sau cơ chày sau** *(nằm giữa lớp cơ nông là cơ dép và lớp cơ sâu vùng cẳng chân sau)*."]},{"id":24,"region":"Chi dưới","q":"Các nhánh ĐM vùng chậu – mông – đùi bắt nguồn từ ĐM chậu trong","a":["ĐM bịt, ĐM thẹn trong, ĐM mông trên, ĐM mông dưới."]},{"id":25,"region":"Chi dưới","q":"Nguyên ủy của cơ thắt lưng – chậu","a":["**Cơ thắt lưng lớn:** Thân và đĩa gian đốt sống **T12–L5**, mỏm ngang **L1–L5**.","**Cơ chậu:** **2/3 trên hố chậu** và cánh xương cùng *(hai phần hợp lại bám tận chung vào mấu chuyển bé xương đùi)*."]},{"id":26,"region":"Chi dưới","q":"Dây TK thẹn đi qua khuyết nào của xương chậu","a":["Rời chậu qua **khuyết ngồi lớn** *(dưới cơ hình lê)*, vòng qua gai ngồi để vào lại vùng đáy chậu qua **khuyết ngồi bé**."]},{"id":27,"region":"Chi dưới","q":"Cung cấp máu cho vùng mông","a":["**ĐM mông trên** và **ĐM mông dưới** *(đều là nhánh của ĐM chậu trong)*."]},{"id":28,"region":"Chi dưới","q":"Dây TK bắt nguồn từ S1, S2 (tách trực tiếp từ đám rối cùng chi phối cơ vùng mông sâu)","a":["TK cơ hình lê."]},{"id":29,"region":"Chi dưới","q":"Các diện khớp ở đầu trên xương chày","a":["Diện khớp trên trong, diện khớp trên ngoài *(khớp với lồi cầu đùi)* và diện khớp mác *(ở mặt dưới ngoài lồi cầu ngoài, khớp với chỏm mác)*."]},{"id":30,"region":"Chi dưới","q":"Các diện khớp ở đầu dưới xương chày","a":["**Diện khớp dưới** *(khớp với ròng rọc xương sên)*, **diện khớp mắt cá trong** *(khớp với mặt trong xương sên)* và **khuyết mác** *(liên kết với đầu dưới xương mác)*."]},{"id":31,"region":"Chi dưới","q":"Diện khớp ở đầu trên xương mác","a":["Diện khớp chỏm mác *(khớp với lồi cầu ngoài xương chày)*."]},{"id":32,"region":"Chi dưới","q":"Diện khớp ở đầu dưới xương mác","a":["Diện khớp mắt cá ngoài *(khớp với mặt ngoài xương sên)*."]},{"id":33,"region":"Chi dưới","q":"Cấu trúc cơ bám vào củ cơ khép (đầu dưới xương đùi)","a":["Củ cơ khép là nơi **bám tận** của **phần gân (bó dưới) cơ khép lớn** *(không phải nguyên ủy)*."]},{"id":34,"region":"Chi dưới","q":"Các ĐM cung cấp máu cho các cơ vùng đùi","a":["**ĐM đùi**, **ĐM đùi sâu** *(nhánh chính nuôi vùng đùi qua ĐM mũ đùi trong, ĐM mũ đùi ngoài và các ĐM xuyên)*, **ĐM bịt** *(khu đùi trong)* và một phần nhánh nối từ **ĐM mông dưới**."]},{"id":35,"region":"Chi dưới","q":"Các thành phần tạo nên ống cơ khép (ống Hunter)","a":["**Thành trước trong:** Mạc rộng – khép và **cơ may**.","**Thành trước ngoài:** **Cơ rộng trong**.","**Thành sau:** **Cơ khép dài** *(trên)* và **cơ khép lớn** *(dưới)*."]},{"id":36,"region":"Chi dưới","q":"Các dây TK chi phối các cơ thuộc khu đùi trong","a":["**Lớp nông** *(cơ lược, cơ khép dài, cơ thon)*: **TK đùi** *(chi phối cơ lược)* và **TK bịt** *(chi phối cơ khép dài, cơ thon)*.","**Lớp giữa** *(cơ khép ngắn)*: **TK bịt**.","**Lớp sâu** *(cơ khép lớn)*: **TK bịt** *(phần khép)* và **TK ngồi / phần chày** *(phần gân kheo bám củ cơ khép)*."]},{"id":37,"region":"Chi dưới","q":"Nhóm cơ ụ ngồi – cẳng chân (cơ vùng đùi sau)","a":["Cơ bán màng, cơ bán gân, cơ nhị đầu đùi."]},{"id":38,"region":"Chi dưới","q":"Nhóm cơ ụ ngồi – xương mu – mấu chuyển (nhóm cơ chậu hông – mấu chuyển sâu)","a":["Cơ bịt trong, cơ sinh đôi trên, cơ sinh đôi dưới, cơ vuông đùi, cơ bịt ngoài."]},{"id":39,"region":"Chi dưới","q":"Nhóm cơ xương chậu – mấu chuyển (vùng mông)","a":["Cơ căng mạc đùi, cơ mông lớn, cơ mông bé, cơ mông nhỡ, cơ hình lê."]},{"id":40,"region":"Tổng hợp TK","q":"Thần kinh chi phối cảm giác","a":["**TK nách:** Da phủ nửa dưới vùng delta.","**TK trụ:** Da gan tay (1,5 ngón trong), mu tay (2,5 ngón trong; hoặc 1,5 ngón trong theo sách phân chia với TK quay).","**TK quay:** Mặt sau cánh tay, mặt sau cẳng tay, 2,5 (đến 3,5 phần gần) ngón ngoài mu tay.","**TK cơ bì:** Cảm giác **mặt ngoài cẳng tay** *(qua nhánh TK bì cẳng tay ngoài)*.","**TK giữa:** Da gan tay 3,5 ngón ngoài *(và mặt mu đốt xa ngón II, III, nửa ngoài ngón IV)*.","**TK đùi:** Cảm giác **mặt trước – trong đùi** và **mặt trong cẳng chân, bờ trong bàn chân** *(qua nhánh tận là **TK hiển**; mặt trước ngoài đùi do **TK bì đùi ngoài** chi phối, không phải TK đùi)*.","**TK ngồi:** Thân chính ở đùi **không** cho nhánh cảm giác da *(mặt sau đùi do TK bì đùi sau chi phối)*, nhưng cảm giác gần như toàn bộ cẳng chân và bàn chân thông qua 2 nhánh tận là TK chày và TK mác chung.","**TK bịt:** Da vùng nhỏ ở mặt trong đùi *(1/3 giữa–dưới)*.","**TK mác nông:** Da 1/3 dưới mặt trước ngoài cẳng chân và **mu chân** *(trừ kẽ ngón I–II)*.","**TK mác sâu:** Da vùng nhỏ ở **kẽ ngón chân I và II** *(mặt mu)*.","**TK chày:** Cảm giác mặt sau ngoài cẳng chân *(góp phần tạo TK bắp chân)* và **gan chân** *(qua TK gan chân trong và ngoài)*."]},{"id":41,"region":"Tổng hợp TK","q":"Thần kinh chi phối vận động","a":["**TK nách:** Cơ delta, cơ tròn bé.","**TK trụ:** **Cẳng tay:** cơ gấp cổ tay trụ, 2 bó trong cơ gấp các ngón sâu. **Bàn tay:** toàn bộ cơ mô út, tất cả cơ gian cốt gan tay & mu tay, cơ giun III–IV, **cơ khép ngón cái** và đầu sâu cơ gấp ngón cái ngắn.","**TK quay:** Các cơ vùng cánh tay sau (tam đầu, khuỷu) và toàn bộ các cơ vùng cẳng tay sau (kể cả cơ cánh tay quay).","**TK cơ bì:** Cơ quạ – cánh tay, cơ nhị đầu cánh tay, cơ cánh tay.","**TK giữa:** **Cẳng tay trước:** tất cả các cơ trừ cơ gấp cổ tay trụ và 2 bó trong cơ gấp các ngón sâu. **Bàn tay:** nhóm cơ mô cái (dạng ngón cái ngắn, đối chiếu ngón cái, đầu nông gấp ngón cái ngắn) và **cơ giun I–II**.","**TK đùi:** Cơ chậu, cơ lược *(phần nông)*, cơ may, cơ tứ đầu đùi.","**TK bịt:** Cơ bịt ngoài, cơ khép dài, cơ khép ngắn, phần khép cơ khép lớn, cơ thon.","**TK ngồi:** Phần gân kheo cơ khép lớn và nhóm cơ ụ ngồi – cẳng chân (nhị đầu đùi, bán gân, bán màng) *(và tiếp tục phân nhánh chi phối toàn bộ cẳng chân – bàn chân qua TK chày & mác chung)*.","**TK mác nông:** Cơ mác dài, cơ mác ngắn *(khu cẳng chân ngoài)*.","**TK mác sâu:** Các cơ vùng cẳng chân trước (chày trước, duỗi ngón cái dài, duỗi các ngón chân dài, mác ba) và cơ mu chân (duỗi ngắn các ngón, duỗi ngắn ngón cái).","**TK chày:** 7 cơ vùng cẳng chân sau *(lớp nông: bụng chân, dép, gan chân; lớp sâu: khoeo, gấp các ngón chân dài, chày sau, gấp ngón cái dài)* và toàn bộ các cơ gan chân."]}];
+const MCQ_DATA = [{"id":1,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Hệ xương người gồm có bao nhiêu xương?","opts":["206 xương","216 xương","226 xương","236 xương"],"ans":"A"},{"id":2,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Xương có bao nhiêu chức năng chính?","opts":["3 chức năng","4 chức năng","5 chức năng","6 chức năng"],"ans":"B"},{"id":3,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Chọn câu SAI khi nói về chức năng của xương?","opts":["Bảo vệ","Nâng đỡ","Vận động","Tạo mỡ"],"ans":"D"},{"id":4,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Phần nào sau đây thuộc xương chậu làm sản phụ sanh khó?","opts":["Gò chậu mu","Cành trên xương mu","Ụ ngồi","Gai ngồi"],"ans":"D"},{"id":5,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Mấu nhọn ở đầu dưới xương chày gọi là gì?","opts":["Lồi củ chày","Mắt cá trong","Mắt cá ngoài","Diện khớp sên."],"ans":"B"},{"id":6,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Khớp gối được tạo bởi bao nhiêu xương?","opts":["3 xương","4 xương","5 xương","6 xương"],"ans":"A"},{"id":7,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Chọn câu SAI khi nói về cấu tạo xương dài?","opts":["Xương dài gồm có: thân xương hình ống và 2 đầu phình to gọi là đầu xương.","Thân xương cấu tạo bởi chất xương đặc.","Đầu xương được cấu tạo bởi chất xương xốp.","Xương dài ra là nhờ thân xương có buồng tủy tạo tế bào xương."],"ans":"D"},{"id":8,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Xương đòn thường gãy ở điểm nào?","opts":["Điểm nối 1/3 trong và 2/3 ngoài.","Điểm nối 2/3 trong và 1/3 ngoài.","Trung điểm xương đòn","Bất cứ điểm nào"],"ans":"B"},{"id":9,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Chỏm xương cánh tay khớp với phần nào của xương vai, tạo nên khớp vai?","opts":["Mỏm cùng vai.","Mỏm quạ xương vai.","Ổ chảo xương vai.","Gai vai"],"ans":"C"},{"id":10,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Khớp khuỷu gồm có bao nhiêu khớp?","opts":["1 khớp.","2 khớp.","3 khớp.","4 khớp."],"ans":"C"},{"id":11,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Động mạch và thần kinh trên vai đi qua khuyết vai nằm ở phần nào của xương vai?","opts":["Bờ trong xương vai.","Bờ ngoài xương vai.","Bờ trên xương vai.","Góc trên ngoài"],"ans":"C"},{"id":12,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Gân cơ nào nằm trong rãnh gian củ?","opts":["Cơ quạ cánh tay","Cơ ngực lớn","Cơ nhị đầu","Cơ tam đầu"],"ans":"C"},{"id":13,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Khi bị ngã, tay chống xuống đất, thường bị gãy xương nào?","opts":["Xương đòn","Xương cánh tay","Xương trụ","Xương quay"],"ans":"D"},{"id":14,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Tay bị “cán giá” do bị trật mỏm nào?","opts":["Mỏm trâm trụ","Mỏm trâm quay","Mỏm khuỷu","Mỏm vẹt."],"ans":"A"},{"id":15,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Gân cơ nhị đầu bám vào phần nào của xương quay?","opts":["Chỏm quay","Cổ xương quay","Lồi củ quay","Mỏm trâm quay."],"ans":"C"},{"id":16,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Rãnh thần kinh quay nằm ở mặt sau xương nào?","opts":["Xương quay","Xương trụ","Xương cánh tay","Xương vai"],"ans":"C"},{"id":17,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Lồi củ delta nằm ở mặt trước xương nào?","opts":["Xương vai","Xương cánh tay","Xương trụ","Xương quay"],"ans":"B"},{"id":18,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Chỏm xương đùi khớp với phần nào của xương chậu tạo nên khớp hông?","opts":["Diện nhĩ.","Lồi củ chậu","Ổ cối","Lỗ bịt"],"ans":"C"},{"id":19,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Ở người lớn tuổi, bị loãng xương, xương đùi thường hay bị gãy ở đâu?","opts":["Mấu chuyển lớn.","Mấu chuyển bé.","Cổ phẫu thuật.","Cổ giải phẫu"],"ans":"D"},{"id":20,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Ở tư thế đứng, điểm cao nhất của mào chậu ngang với đốt sống nào sau đây?","opts":["Đốt thắt lưng 2 (L2)","Đốt thắt lưng 3 (L3)","Đốt thắt lưng 4 (L4)","Đốt thắt lưng 5 (L5)"],"ans":"C"},{"id":21,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Cấu trúc nào sau đây bám từ gai chậu trước trên của xương chậu đến củ xương mu?","opts":["Liềm bẹn","Dây chằng bẹn","Dây chằng ngồi đùi.","Dây chằng mu đùi."],"ans":"B"},{"id":22,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Ở người lớn tuổi, phần nào của xương dài, thường hay bị bong tróc, gây thoái hóa khớp?","opts":["Màng xương.","Bao khớp.","Sụn khớp.","Bao hoạt dịch."],"ans":"C"},{"id":23,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Đường kính lưỡng gai nhỏ nhất là đường nối giữa hai cấu trúc nào sau đây của 2 xương chậu?","opts":["Hai gai chậu trước trên","Hai gai chậu trước dưới","Hai gai chậu sau trên","Hai gai ngồi"],"ans":"D"},{"id":24,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Ở người lớn tuổi, phần nào của xương đùi thường bị gãy?","opts":["Chỏm xương đùi","Cổ giải phẫu","Cổ phẫu thuật","Lồi cầu trong và ngoài"],"ans":"B"},{"id":25,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Đường kính nào của xương chậu ngắn nhất làm cản trở cuộc chuyển dạ?","opts":["Đường kính lưỡng gai chậu","Đường kính lưỡng ngồi","Đường kính trước sau","Đường kính chéo"],"ans":"C"},{"id":26,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Chỏm xương đùi khớp với phần nào của ổ cối?","opts":["Bờ ổ cối","Đáy ổ cối","Khuyết ổ cối","Diện nguyệt"],"ans":"D"},{"id":27,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Cơ hình lê, dây thần kinh ngồi, thần kinh bì đùi sau, thần kinh mông dưới, thần kinh thẹn, đi qua phần nào của xương chậu?","opts":["Gò chậu mu","Lỗ bịt","Khuyết ngồi lớn","Khuyết ngồi bé."],"ans":"C"},{"id":28,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Phần nào của xương chậu sờ được dưới da?","opts":["Lồi củ chậu","Diện nhĩ","Mào chậu","Gai ngồi."],"ans":"C"},{"id":29,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Phần nào của xương đùi sờ được dưới da?","opts":["Cổ xương đùi","Chỏm xương đùi","Mấu chuyển bé","Mấu chuyển lớn"],"ans":"D"},{"id":30,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Phần nào của xương chày KHÔNG sờ được dưới da?","opts":["Lồi củ chày","Mặt trong xương chày","Mặt ngoài xương chày","Mắc cá trong"],"ans":"C"},{"id":31,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Dây chằng nào đi từ gai chậu trước trên đến củ mu?","opts":["Dây chằng cùng gai ngồi","Dây chằng cùng ụ ngồi","Dây chằng bẹn","Dây chằng ngang ổ cối"],"ans":"C"},{"id":32,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Khớp gối được cấu tạo bao nhiêu xương?","opts":["2 xương","3 xương","4 xương","5 xương"],"ans":"B"},{"id":33,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Chỏm lồi cầu của xương hàm dưới khớp với phần nào của xương thái dương tạo nên khớp thái dương hàm?","opts":["Ống tai ngoài","Mỏm chũm","Hố hàm","Mặt dưới xương đá"],"ans":"C"},{"id":34,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Dây thần kinh hàm trên (V2) chui qua lỗ nào của nền sọ?","opts":["Lỗ gai","Lỗ tròn","Lỗ bầu dục","Lỗ ống tai trong"],"ans":"B"},{"id":35,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Dây thần kinh hàm dưới (V3) chui qua lỗ nào của nền sọ?","opts":["Lỗ gai","Lỗ tròn","Lỗ bầu dục","Lỗ ống tai trong"],"ans":"C"},{"id":36,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Động mạch màng não giữa chui qua lỗ nào của nền sọ, khi bị đứt sẽ gây khối máu tụ ngoài màng cứng?","opts":["Lỗ gai","Lỗ tròn","Lỗ bầu dục","Lỗ ống tai trong"],"ans":"A"},{"id":37,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Đốt sống cổ 1 khớp với phần nào của xương chẩm?","opts":["Phần nền","Lồi cầu chẩm","Ụ chẩm ngoài","Hố tiểu não"],"ans":"B"},{"id":38,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Thần kinh hàm trên (V2) qua lỗ nào của khối xương mặt?","opts":["Lỗ trên ổ mắt.","Lỗ dưới ổ mắt","Lỗ càm","Lỗ trâm chũm."],"ans":"B"},{"id":39,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Động mạch màng não giữa nằm ở mặt trong của xương nào?","opts":["Xương trán","Xương bướm","Xương thái dương","Xương đá"],"ans":"C"},{"id":40,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Hội lưu các xoang tĩnh mạch nằm ở mặt trong của xương nào?","opts":["Xương đá.","Xương thái dương","Xương bướm","Xương chẩm."],"ans":"D"},{"id":41,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Thần kinh hàm dưới (V 3) chui ra lỗ nào của khối xương mặt?","opts":["Lỗ trên ổ mắt","Lỗ dưới ổ mắt","Lỗ càm","Lỗ ống răng cửa"],"ans":"C"},{"id":42,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Thần kinh III, IV, V1, VI, chui qua nền sọ ở đâu?.","opts":["Khe ổ mắt trên","Khe ổ mắt dưới","Lỗ rách","Lỗ tĩnh mạch cảnh trong"],"ans":"A"},{"id":43,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Thần kinh VII, VII’, VIII chui qua lỗ nào của nền sọ?","opts":["Lỗ rách","Lỗ tĩnh mạch cảnh trong","Lỗ ống tai trong","Lỗ hạ thiệt"],"ans":"C"},{"id":44,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Thần kinh IX, X, XI chui qua lỗ nào của nền sọ?","opts":["Lỗ động mạch cảnh trong","Lỗ tĩnh mạch cảnh trong","Lỗ ống tai trong","Lỗ bầu dục"],"ans":"B"},{"id":45,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Thần kinh XII chui qua lỗ nào của nền sọ?","opts":["Lỗ rách","Lỗ gai","Lỗ bầu dục","Lỗ hạ thiệt"],"ans":"D"},{"id":46,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Ống cảnh nằm trong xương nào?","opts":["Xương đá","Xương đỉnh","Xương thái dương","Xương chẩm"],"ans":"A"},{"id":47,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Mỏm yên trước thuộc xương nào?","opts":["Xương sàng","Xương bướm","Xương thái dương","Xương chẩm"],"ans":"B"},{"id":48,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":". Qua lỗ dưới ổ mắt có thần kinh nào chui ra?","opts":["TK V 1(TK mắt)","TK V 2(hàm trên)","TK V 3(hàm dưới)","TK VI(vận nhãn ngoài)."],"ans":"B"},{"id":49,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Qua lỗ càm có thần kinh nào chui ra?","opts":["TK V 1","TK V 2","TK V 3","TK VI"],"ans":"C"},{"id":50,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Động mạch màng não giữa nằm ở mặt trong của xương nào?","opts":["Xương trán","Xương bướm","Xương thái dương","Xương đá"],"ans":"C"},{"id":51,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Xoang tĩnh mạch ngang nằm ở mặt trong của xương nào?","opts":["Xương đá.","Xương thái dương","Xương bướm","Xương chẩm."],"ans":"D"},{"id":52,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Lỗ ống tai trong nằm ở xương nào?","opts":["Xương đá.","Xương thái dương","Xương bướm","Xương chẩm."],"ans":"A"},{"id":53,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Xoang tĩnh mach hang, nằm ở đâu của xương bướm?","opts":["Cánh nhỏ","Cánh lớn","Thân xương bướm","Chân bướm"],"ans":"C"},{"id":54,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Qua lỗ tĩnh mạch cảnh trong có dây thần kinh nào chui qua?","opts":["Thần kinh VII, VIII, IX","Thần kinh VIII, IX, X.","Thần kinh IX, X, XI","Thần kinh X, XI, XII."],"ans":"C"},{"id":55,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Dây thần kinh nào qua lỗ trâm chũm?","opts":["Thần kinh V3","Thần kinh VII","Thần kinh VIII","Thần kinh IX"],"ans":"B"},{"id":56,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Trần ổ mắt được tạo bởi xương nào?","opts":["Xương gò má","Xương trán","Xương sàng","Xương lệ."],"ans":"B"},{"id":57,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Bộ xương có 4 chức năng chính, NGOẠI TRỪ:","opts":["Nâng đỡ","Bảo vệ","Vận động","Tạo calci"],"ans":"D"},{"id":58,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Xương nào dưới đây KHÔNG thuộc hàng trên xương cổ tay?","opts":["Xương thuyền.","Xương nguyệt.","Xương thang","Xương đậu."],"ans":"C"},{"id":59,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Phần nào sau đây nằm trong bao khớp vai?","opts":["Dây chằng ổ chảo- cánh tay.","Dây chằng quạ- cánh tay.","Đầu dài gân cơ nhị đầu","Đầu ngắn gân cơ nhị đầu."],"ans":"C"},{"id":60,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Xương vai đi từ xương sườn số mấy đến xương sườn số mấy ở thành lưng?","opts":["Xương sườn số 1 đến 4","Xương sườn số 2 đến 5","Xương sườn số 2 đến 6","Xương sườn số 2 đến 7"],"ans":"D"},{"id":61,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Đầu dài gân cơ nhị đầu bám vào đâu của xương vai?","opts":["Mỏm quạ","Mỏm cùng vai","Củ trên ổ chảo","Củ dưới ổ chảo."],"ans":"C"},{"id":62,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Rãnh thần kinh trụ được tạo bởi 2 phần nào?","opts":["Lồi cầu ngoài và lồi cầu trong.","Mỏm khuỷu và mỏm trên lồi cầu trong","Mỏm trên lồi cầu ngoài và ròng rọc.","Mỏm trên lồi cầu trong và mỏm trên lồi cầu ngoài"],"ans":"B"},{"id":63,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Dây chằng thang và dây chằng nón thuộc dây chằng nào?","opts":["Dây chằng quạ mỏm cùng vai","Dây chằng quạ đòn","Dây chằng ổ chảo-cánh tay","Dây chằng ngang vai trên"],"ans":"B"},{"id":64,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Phần nào của xương chày KHÔNG sờ được dưới da?","opts":["Bờ trước.","Mặt trong.","Mặt ngoài","Mắc cá trong"],"ans":"C"},{"id":65,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Xương nào thuộc xương cổ tay khớp với xương bàn 1?","opts":["Xương thang","Xương thê","Xương cả","Xương móc"],"ans":"A"},{"id":66,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Dây chằng nào sau đây nằm trong khớp hông?","opts":["Dây chằng chậu đùi","Dây chằng chỏm đùi","Dây chằng ngồi đùi","Dây chằng mu đùi"],"ans":"B"},{"id":67,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Dây chằng nào sau đây của khớp gối nằm trong bao khớp?","opts":["Dây chằng bên chày","Dây chằng bánh chè","Gân chân ngỗng","Dây chằng chéo trước và chéo sau"],"ans":"D"},{"id":68,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Dây chằng nào sau đây của khớp hông là dây chằng khỏe nhất?","opts":["Dây chằng mu đùi.","Dây chằng chỏm đùi","Dây chằng ngồi đùi.","Dây chằng chậu đùi."],"ans":"D"},{"id":69,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Dây chằng nào đi qua khuyết ổ cối.","opts":["Dây chằng chậu đùi","Dây chằng mu đùi","Dây chằng chỏm đùi","Dây chằng ngang ổ cối"],"ans":"D"},{"id":70,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Phần nào của xương mu là mốc để đo bề cao tử cung?","opts":["Nghành trên xương mu","Nghành dưới xương mu","Củ mu","Gò chậu mu"],"ans":"C"},{"id":71,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Phần nào thuộc đầu trên xương đùi sờ được dưới da?","opts":["Chỏm xương đùi.","Mấu chuyển lớn.","Mấu chuyển bé.","Mào gian mấu"],"ans":"B"},{"id":72,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Xương nào sau đây KHÔNG thuộc khối xương sọ?","opts":["Xương trán","Xương chẩm","Xương thái dương.","Xương hàm trên"],"ans":"D"},{"id":73,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Xương nào sau đây KHÔNG thuộc khối xương mặt?","opts":["Xương lệ","Xương sàng","Xương lá mía","Xương khẩu cái"],"ans":"B"},{"id":74,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Xương nào của cổ tay khớp vào nền xương bàn tay 3?","opts":["Xương thang","Xương thê","Xương cả","Xương móc"],"ans":"C"},{"id":75,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Xoang tĩnh mạch nào nằm 2 bên thân xương bướm?","opts":["Xoang tĩnh mạch dọc trên","Xoang tĩnh mạch dọc dưới","Xoang tĩnh mạch hang","Xoang tĩnh mạch xích ma."],"ans":"C"},{"id":76,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Rãnh động mạch màng não giữa nằm mặt trong xương nào?","opts":["Xương trán","Xương bướm","Xương thái dương","Xương chẩm"],"ans":"C"},{"id":77,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Xoang xích- ma đỗ máu tĩnh mạch sọ não vào lỗ nào?","opts":["Lỗ rách","Lỗ bầu dục","Lỗ tai trong","Lỗ tĩnh mạch cảnh trong"],"ans":"D"},{"id":78,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Xoang tĩnh mạch ngang nằm mặt trong xương nào?","opts":["Xương bướm","Xương đá","Xương thái dương","Xương chẩm"],"ans":"D"},{"id":79,"part":1,"partName":"Phần 1: Hệ Xương & Khớp","q":"Hai bên lỗ mũi sau là phần nào của xương bướm?","opts":["Cánh bướm nhỏ","Cánh bướm lớn","Chân bướm trong","Chân bướm ngoài"],"ans":"C"},{"id":80,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Dựa vào chức năng, cơ được chia mấy loại?","opts":["2 loại","3 loại","4 loại","5 loại"],"ans":"B"},{"id":81,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Đặc điểm nào sau đây SAI khi nói về cơ vân?","opts":["Cơ vân bao phủ bên ngoài xương.","Cơ vân có đầu nguyên ủy bám vào 1 xương và đầu bám tận bám vào 1 xương khác.","Cơ vân ở mặt có đầu nguyên ủy bám vào xương mặt, đầu bám tận bám vào da mặt.","Cơ vân được điều khiển hệ thần kinh thực vật"],"ans":"D"},{"id":82,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Đặc điểm nào sau đây SAI khi nói về cơ trơn?","opts":["Cơ trơn có ở 2/3 dưới của thực quản.","Cơ trơn có ở dạ dày, ruột.","Cơ trơn có ở tử cung, bàng quang, niêu quản, cơ vòng túi mật.","Được điều khiển bởi hệ thần kinh vận động"],"ans":"D"},{"id":83,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Cơ nào sau đây KHÔNG thuộc nhóm cơ nhai?","opts":["Cơ thái dương.","Cơ mút","Cơ chân bướm trong","Cơ chân bướm ngoài."],"ans":"B"},{"id":84,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Nhóm cơ nhai do thần kinh nào vận động?","opts":["TK hàm trên (V2)","TK hàm dưới(V3)","TK mặt (VII)","TK trung gian (VII’)"],"ans":"B"},{"id":85,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Cơ nào sau đây KHÔNG thuộc nhóm cơ trên móng?","opts":["Cơ nhị thân.","Cơ trâm móng.","Cơ vai móng. (Cơ dưới móng)","Cơ càm móng."],"ans":"C"},{"id":86,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Cơ nào sau đây KHÔNG thuộc nhóm cơ dưới móng?","opts":["Cơ ức móng","Cơ ức giáp","Cơ giáp móng","Cơ bậc thang (cơ cổ bên)"],"ans":"D"},{"id":87,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Cơ nào sau đây KHÔNG thuộc nhóm cơ cổ bên?","opts":["Cơ ức đòn chũm","Cơ thang.","Cơ nâng vai.","Cơ bậc thang"],"ans":"B"},{"id":88,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Cơ nào sau đây KHÔNG thuộc cơ vùng cánh tay trước?","opts":["Cơ nhị đầu","Cơ delta","Cơ cánh tay","Cơ quạ cánh tay."],"ans":"B"},{"id":89,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Vùng cánh tay sau chỉ có 1 cơ nào sau đây?","opts":["Cơ nhị đầu","Cơ cánh tay","Cơ quạ cánh tay","Cơ tam đầu"],"ans":"D"},{"id":90,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Cơ nào sau đây KHÔNG thuộc cơ vùng đùi sau?","opts":["Cơ nhị đầu đùi","Cơ tứ đầu đùi","Cơ bán gân","Cơ bán màng"],"ans":"B"},{"id":91,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Cơ nào sau đây KHÔNG thuộc cơ vùng đùi trong?","opts":["Cơ khép dài","Cơ khép ngắn","Cơ khép lớn","Cơ may"],"ans":"D"},{"id":92,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Cơ nào sau đây KHÔNG thuộc cơ vùng cẳng chân trước?","opts":["Cơ chày trước","Cơ gấp các ngón chân dài","Cơ duỗi ngón 1 dài","Cơ duỗi các ngón chân dài"],"ans":"B"},{"id":93,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Cơ nào sau đây KHÔNG thuộc cơ vùng cẳng chân sau?","opts":["Cơ chày sau","Cơ duỗi các ngón chân dài","Cơ gấp ngón 1 dài","Cơ gấp các ngón chân dài"],"ans":"B"},{"id":94,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Ở vùng đùi sau KHÔNG có cơ nào?","opts":["Cơ nhị đầu đùi","Cơ bán gân","Cơ bán màng","Cơ khép lớn"],"ans":"D"},{"id":95,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Cơ nào KHÔNG thuộc nhóm cơ vùng đùi trước?","opts":["Cơ may","Cơ thon","Cơ tứ đầu đùi.","Cơ thắt lưng chậu"],"ans":"B"},{"id":96,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Cơ nào KHÔNG thuộc nhóm cơ vùng đùi trong?","opts":["Cơ khép lớn","Cơ khép dài","Cơ khép ngắn","Cơ thắt lưng chậu"],"ans":"D"},{"id":97,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Cơ nào KHÔNG thuộc nhóm cơ vùng cẳng chân trước?","opts":["Cơ chày trước","Cơ duỗi các ngón chân dài","Cơ duỗi ngón cái chân dài","Cơ mác dài"],"ans":"D"},{"id":98,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Cơ nào KHÔNG thuộc nhóm cơ vùng cẳng chân sau?","opts":["Cơ bụng chân","Cơ dép","Cơ chày sau","Cơ duỗi ngón cái dài"],"ans":"D"},{"id":99,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Các cơ nào sau đây KHÔNG thuộc nhóm cơ vùng mông?","opts":["Cơ mông lớn, cơ mông nhỡ","Cơ mông bé, cơ hình lê","Cơ bịt trong, cơ sinh đôi trên","Cơ bịt ngoài, cơ lược"],"ans":"D"},{"id":100,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Đường kính ngắn nhất của xương chậu, là đường nối giữa hai phần nào?","opts":["Hai gai chậu trước trên","Hai gai chậu sau trên","Hai gai chậu trước dưới","Hai gai ngồi"],"ans":"D"},{"id":101,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Cơ nào sau đây là cơ mốc để tìm bó mạch thần kinh vùng mông?","opts":["Cơ mông lớn.","Cơ mông nhỡ.","Cơ mông bé.","Cơ hình lê."],"ans":"D"},{"id":102,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Tìm câu SAI khi nói về đặc điểm của các cơ bám da mặt?","opts":["Đầu nguyên ủy bám vào xương, đầu bám tận bám vào da.","Khi cơ co làm nhăn da mặt, biểu hiện nét mặt.","Được vận động bởi dây thần kinh VII’","Khi bị liệt, miệng sẽ méo về bên đối diện."],"ans":"C"},{"id":103,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Hãy tìm câu SAI, khi nói về đạc điểm của nhóm cơ nhai?","opts":["Nhóm cơ nhai gồm 4 cơ: cơ thái dương, cơ cắn, cơ chân bướm trong và ngoài.","Tham gia vào động tác nhai và nói","Do dây thần kinh V2 vận động.","Tuyến nước bọt mang tai nằm trước cơ cắn."],"ans":"C"},{"id":104,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Thành phần nào sau đây KHÔNG nằm trong tam giác cảnh?","opts":["Động mạch cảnh chung","Tĩnh mạch cảnh trong","Thần kinh X","Thần kinh XII"],"ans":"D","note":"Bao cảnh gồm ĐM cảnh, TM cảnh trong, TK X."},{"id":105,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Thành phần nào sau đây KHÔNG nằm trong tam giác dưới hàm?","opts":["Động mạch lưỡi","Động mạch mặt","Thần kinh XI","Thần kinh XII"],"ans":"C"},{"id":106,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Cơ ức đòn chũm và cơ thang được vận động bởi dây thần kinh nào?","opts":["Thần kinh X","Thần kinh XI","Các thần kinh xuất phát từ quai cổ","Thần kinh hoành"],"ans":"B"},{"id":107,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Tìm câu SAI khi nói về các đặc điểm của cơ vai móng.?","opts":["Bám vào xương móng và xương vai.","Là cơ nhị thân.","Được dây thần kinh hoành vận động. (Cac nhánh từ quai cổ CII và CIII)","Gân trung gian bắt chéo sau cơ ức đòn chũm."],"ans":"C"},{"id":108,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Tìm câu SAI khi nói về các đặc điểm của cơ ức đòn chũm?","opts":["Là cơ lớn nhất ở vùng cổ bên.","Đi từ xương ức, xương đòn đến mỏm chũm.","Bắt động mạch cảnh chung ở bờ trước cơ","Tất cả các nhánh của đám rối thần cổ, đều đi ra ở bờ trước cơ."],"ans":"D"},{"id":109,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Cơ ức đòn chũm do thần kinh nào vận động?","opts":["Thần kinh IX","Thần kinh X","Thần kinh XI","Thần kinh XII"],"ans":"C"},{"id":110,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Hãy chọn câu đúng, khi nói về chức năng của các cơ bám da mặt?","opts":["Vận động khớp thái dương hàm.","Do thần kinh VII’ vận động.","Biểu hiện nét mặt","Khi bị liệt dây thần kinh, miệng sẽ méo cùng bên."],"ans":"C"},{"id":111,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Động mạch mặt, ĐM lưỡi, TK XII, nằm trong tam giác nào?","opts":["Tam giác dưới hàm","Tam giác cảnh","Tam giác chẩm","Tam giác vai đòn."],"ans":"A"},{"id":112,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Động mạch cảnh chung, tĩnh mạch cảnh trong, và thần kinh X, nằm trong tam giác nào?","opts":["Tam giác dưới hàm","Tam giác cảnh","Tam giác chẩm","Tam giác vai đòn."],"ans":"B"},{"id":113,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Đám rối thần kinh cổ, nằm trong tam giác nào?","opts":["Tam giác dưới hàm","Tam giác cảnh","Tam giác chẩm","Tam giác vai đòn."],"ans":"C"},{"id":114,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Đám rối thần kinh cánh tay nằm trong tam giác nào?","opts":["Tam giác dưới hàm","Tam giác cảnh","Tam giác chẩm","Tam giác vai đòn."],"ans":"D"},{"id":115,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Chức năng của nhóm cơ nhai là gì?","opts":["Biểu hiện tình cảm","Phát âm khi nói.","Vận động khớp thái dương hàm.","Cộng hưởng âm thanh."],"ans":"C"},{"id":116,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Cơ vai móng, cơ chẩm trán, cơ hoành thuộc loại cơ nào?","opts":["Cơ nhị đầu","Cơ nhị thân","Cơ bán gân","Cơ bán màng"],"ans":"B"},{"id":117,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Thành phần nào dưới đây KHÔNG nằm trong tam giác cảnh?","opts":["Động mạch cảnh chung","Tĩnh mạch cảnh trong","Thần kinh X","Thần kinh IX"],"ans":"D"},{"id":118,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Cơ tim được các dây thần kinh nào điều khiển?","opts":["Thần kinh trung ương","Thần kinh ngoại biên","Thần kinh tự chủ","12 đôi dây thần kinh sọ"],"ans":"C"},{"id":119,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Thành phần nào sau đây KHÔNG nằm trong tam giác dưới hàm?","opts":["ĐM mặt","ĐM lưỡi","Thần kinh XII","TK X"],"ans":"D"},{"id":120,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Cơ nào nằm trong hố thái dương?","opts":["Cơ thái dương đỉnh","Cơ thái dương","Cơ chân bướm trong","Cơ chân bướm ngoài"],"ans":"B"},{"id":121,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Cơ nào nằm trước động mạch dưới đòn, chia động mạch dưới đòn làm 3 đoạn?","opts":["Cơ thang.","Cơ bậc thang trước.","Cơ bậc thang giữa.","Cơ bậc thang sau."],"ans":"B"},{"id":122,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Tìm câu SAI khi nói về các đặc điểm của nhóm cơ nhai.?","opts":["Nhóm cơ nhai gồm 4 cơ: cơ cắn, thái dương, chân bướm trong, chân bướm ngoài.","Khi cơ co sẽ làm vận động khớp thái dương hàm.","Được dây thần kinh V3 vận động.","Tham gia vào việc phát âm."],"ans":"D"},{"id":123,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Động mạch quay đi ở bờ trong cơ nào?","opts":["Cơ gấp cổ tay quay","Cơ gấp cổ tay trụ.","Cơ cánh tay quay","Cơ duỗi cổ tay quay"],"ans":"C"},{"id":124,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Giới hạn nào sau đây SAI khi nói về lỗ tứ giác?","opts":["Thành trên là cơ tròn bé","Thành dưới là cơ tròn lớn","Thành ngoài là xương cánh tay","Thành trong là gân cơ nhị đầu"],"ans":"D"},{"id":125,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Giới hạn của tam giác dưới hàm gồm 3 cạnh: cạnh trên là xương hàm dưới, cạnh dưới là cơ trâm móng, cạnh trước là cơ nào?","opts":["Cơ ức móng","Cơ ức giáp.","Cơ vai móng","Cơ nhị thân."],"ans":"D"},{"id":126,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Chức năng chính của các cơ vùng cẳng tay trước là gì?","opts":["Gấp cẳng tay vào cánh tay","Duỗi cẳng tay.","Sấp cẳng tay.","Ngữa cẳng tay."],"ans":"C"},{"id":127,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Chức năng chính của các cơ vùng cẳng tay sau là gì?","opts":["Gấp cẳng tay vào cánh tay.","Duỗi cẳng tay.","Sấp cẳng tay.","Ngữa cẳng tay."],"ans":"D"},{"id":128,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Thần kinh trụ khi bị tổn thương, sẽ có dấu hiệu“bàn tay vuốt trụ“, do tổn thương Cơ gấp cổ tay trụ và cơ nào?","opts":["Cơ gấp cổ tay quay","Cơ gan tay dài","Cơ gấp chung các ngón tay nông","Một phần cơ gấp chung các ngón sâu"],"ans":"D"},{"id":129,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Cơ ngực lớn, cơ ngực bé tạo nên thành nào của nách?","opts":["Thành trước","Thành sau","Thành trong","Thành ngoài"],"ans":"A"},{"id":130,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Dây thần kinh nào sau đây vận động cho nhóm cơ vùng cánh tay trước?","opts":["Thần kinh giữa","Thần kinh trụ","Thần kinh quay","Thần kinh cơ bì"],"ans":"D"},{"id":131,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Dây thần kinh nào vận động cho cơ vùng cánh tay sau?","opts":["Thần kinh giữa","Thần kinh trụ","Thần kinh quay","Thần kinh cơ bì"],"ans":"C"},{"id":132,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Dây thần kinh nào vận động hầu hết các cơ vùng cẳng tay trước?","opts":["Thần kinh giữa","Thần kinh trụ","Thần kinh quay","Thần kinh cơ bì"],"ans":"A"},{"id":133,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Dây thần kinh nào vận động cho các cơ vùng cẳng tay sau?","opts":["Thần kinh gian cốt sau","Thần kinh quay nông","Thần kinh quay sâu","Thần kinh giữa"],"ans":"C"},{"id":134,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Dây thần kinh nào vận động 2 bó trong cơ gấp chung các ngón sâu?","opts":["Thần kinh trụ","Thần kinh quay nông","Thần kinh quay sâu","Thần kinh giữa"],"ans":"A"},{"id":135,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Dây thần kinh nào vận động nhóm cơ vùng cẳng tay ngoài?","opts":["Thần kinh trụ","Thần kinh quay nông","Thần kinh quay sâu","Thần kinh giữa"],"ans":"C"},{"id":136,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Dây thần kinh nào vận động cơ delta?","opts":["Thần kinh trụ","Thần kinh quay","Thần kinh nách","Thần kinh giữa"],"ans":"C"},{"id":137,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Thần kinh nào vận động cho cơ quạ cánh tay, cơ nhị đầu, cơ cánh tay?","opts":["Thần kinh giữa.","Thần kinh trụ","Thần kinh quay","Thần kinh cơ bì"],"ans":"D"},{"id":138,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Đỉnh của nách là nơi bắt chéo của 2 thành phần nào sau đây?","opts":["Cơ ức đòn chũm và xương đòn.","Cơ vai móng và cơ ức đòn chũm","Xương sườn 1 và xương đòn","Xương sườn 2 và xương đòn"],"ans":"C"},{"id":139,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Chức năng chính của các cơ vùng cẳng tay trước là gì?","opts":["Duỗi cẳng tay","Gấp cẳng tay","Dạng cánh tay","Khép cánh tay"],"ans":"B"},{"id":140,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Chức năng chính của các cơ vùng cẳng tay sau là gì?","opts":["Duỗi cẳng tay","Gấp cẳng tay","Dạng cánh tay","Khép cánh tay"],"ans":"A"},{"id":141,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Thần kinh nào vận động cho cơ tam đầu cánh tay?","opts":["Thần kinh giữa.","Thần kinh trụ","Thần kinh quay","Thần kinh cơ bì"],"ans":"C"},{"id":142,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Dây thần kinh quay cùng với động mạch cánh tay sâu từ thành trước của nách chui qua chi tiết nào để ra mặt sau xương cánh tay?","opts":["Tam giác cơ tròn","Lỗ tứ giác","Tam giác vai tam đầu","Tam giác cánh tay tam đầu"],"ans":"D"},{"id":143,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":": Cơ trên gai, cơ dưới gai, cơ tròn lớn, cơ tròn bé, cơ lưng rộng, tạo nên thành nào của nách?","opts":["Thành trước","Thành sau","Thành trong","Thành ngoài"],"ans":"B"},{"id":144,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Động mạch mũ vai là nhánh của động mạch dưới vai từ thành trước của nách chui qua chi tiết nào để ra mặt sau xương vai tạo nên vòng nối quanh vai?","opts":["Tam giác cơ tròn","Lỗ tứ giác","Tam giác vai tam đầu","Tam giác cánh tay tam đầu"],"ans":"C"},{"id":145,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Cơ delta, cơ quạ cánh tay, cơ nhị đầu, tạo nên thành nào của nách?","opts":["Thành trước","Thành sau","Thành trong","Thành ngoài"],"ans":"D"},{"id":146,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Nhóm cơ bám vào mỏm trên lồi cầu trong gồm các cơ nào?","opts":["Cơ cánh tay quay, cơ duỗi cổ tay quay dài, cơ duỗi cổ tay quay ngắn","Cơ dạng ngón 1 dài, cơ duỗi ngón 1 ngắn, cơ duỗi ngón 1 dài","Cơ sấp tròn, cơ gấp cổ tay quay, cơ gan tay dài, cơ gấp cổ tay trụ","Cơ gấp các ngón tay nông, cơ gấp các ngón tay sâu, cơ sấp vuông,"],"ans":"C"},{"id":147,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Dây thần kinh nào vận động cơ cánh tay quay, cơ duỗi cổ tay quay dài, cơ duỗi cổ tay quay ngắn?","opts":["Thần kinh giữa","Thần kinh trụ","Thần kinh quay nông","Thần kinh quay sâu."],"ans":"D"},{"id":148,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Thần kinh nào vận động cho cơ tam đầu cánh tay và cảm giác da vùng cánh tay sau?","opts":["Thần kinh giữa.","Thần kinh trụ","Thần kinh quay","Thần kinh cơ bì"],"ans":"C"},{"id":149,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Cung động mạch gan tay nông được thành lập bởi động mạch trụ và nhánh gan tay nông của động mạch nào?","opts":["Động mạch gian cốt trước","Động mạch gian cốt sau","Động mạch quặt ngược gian cốt","Động mạch quay"],"ans":"D"},{"id":150,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Động mạch mũ cánh tay trước và mũ cánh tay sau xuất phát từ động mạch nào?","opts":["Động mạch dưới đòn","Động mạch nách","Động mạch cánh tay","Động mạch dưới vai"],"ans":"B"},{"id":151,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Thần kinh nào vận động cho cơ duỗi các ngón tay, duỗi cổ tay trụ, duỗi ngón út?","opts":["Thần kinh giữa.","Thần kinh trụ","Thần kinh quay nông","Thần kinh quay sâu"],"ans":"D"},{"id":152,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Lồi củ quay có gân cơ nào bám vào?","opts":["Cơ quạ cánh tay","Cơ cánh tay","Cơ nhị đầu","Cơ tam đầu"],"ans":"C"},{"id":153,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Thần kinh nào vận động cho cơ sấp tròn, cơ gấp cổ tay quay, cơ gan tay dài, cơ gấp chung các ngón tay nông?","opts":["Thần kinh giữa.","Thần kinh trụ","Thần kinh quay nông","Thần kinh quay sâu"],"ans":"A"},{"id":154,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Cung động mạch gan tay sâu được thành lập bởi động mạch quay và nhánh gan tay sâu của động mạch nào?","opts":["Động mạch gian cốt trước","Động mạch gian cốt sau","Động mạch quặt ngược gian cốt","Động mạch trụ"],"ans":"D"},{"id":155,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Thần kinh gian cốt trước là nhánh của thần kinh nào?","opts":["Thần kinh quay","Thần kinh trụ","Thần kinh giữa","Thần kinh cơ bì"],"ans":"C"},{"id":156,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Thần kinh nào sau đây vận động cơ mông lớn?","opts":["Thần kinh mông trên","Thần kinh mông dưới","Thần kinh tọa","Thần kinh bịt"],"ans":"B"},{"id":157,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Cơ mông nhỡ, cơ mông bé và cơ căng mạc đùi, do dây thần kinh nào vận động?","opts":["Thần kinh mông trên","Thần kinh mông dưới","Thần kinh tọa","Thần kinh bịt"],"ans":"A"},{"id":158,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Thần kinh nào vận động nhóm cơ vùng đùi sau?","opts":["Thần kinh mông trên","Thần kinh đùi","Thần kinh ngồi.","Thần kinh bịt"],"ans":"C"},{"id":159,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Thần kinh nào vận động cho nhóm cơ vùng cẳng chân trước?","opts":["Thần kinh mác nông","Thần kinh mác sâu","Thần kinh chày","Thần kinh ngồi"],"ans":"B"},{"id":160,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Thần kinh nào vận động nhóm cơ vùng cẳng chân ngoài?","opts":["Thần kinh mác nông","Thần kinh mác sâu","Thần kinh chày","Thần kinh ngồi"],"ans":"A"},{"id":161,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Thần kinh nào vận động nhóm cơ vùng cẳng chân sau?","opts":["Thần kinh mác chung","Thần kinh thẹn","Thần kinh chày","Thần kinh bịt"],"ans":"C"},{"id":162,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Thần kinh nào vận động cơ mông lớn?","opts":["Thần kinh mông trên","Thần kinh mông dưới","Thần kinh bịt","Thần kinh ngồi"],"ans":"B"},{"id":163,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Động tác của cơ mông lớn là gì?","opts":["Gấp đùi","Xoay trong đùi","Xoay ngoài đùi","Dạng và duỗi đùi"],"ans":"D"},{"id":164,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Thần kinh nào vận động cơ căng mạc đùi, cơ mông nhỡ và cơ mông bé?","opts":["Thần kinh mông trên","Thần kinh mông dưới","Thần kinh thẹn","Thần kinh bịt"],"ans":"A"},{"id":165,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Thần kinh nào chi phối cho 3 cơ khép và cơ thon?","opts":["Thần kinh mông trên","Thần kinh mông dưới","Thần kinh bịt","Thần kinh thẹn"],"ans":"C"},{"id":166,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Thần kinh nào chi phối cho cơ nhị đầu đùi?","opts":["Thần kinh mông trên","Thần kinh mông dưới","Thần kinh bịt","Thần kinh ngồi"],"ans":"D"},{"id":167,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Thần kinh nào chi phối cho cơ mông lớn?","opts":["Thần kinh mông trên","Thần kinh mông dưới","Thần kinh bịt","Thần kinh ngồi"],"ans":"B"},{"id":168,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Động tác của cơ mông lớn là gì?","opts":["Gấp đùi","Dạng và duỗi đùi","Xoay trong đùi","Xoay ngoài đùi"],"ans":"B"},{"id":169,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Thần kinh nào vận động cơ căng mạc đùi?","opts":["Thần kinh mông trên","Thần kinh mông dưới","Thần kinh thẹn","Thần kinh bịt"],"ans":"A"},{"id":170,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Thần kinh nào sau đây chi phối cho cơ mông nhỡ?","opts":["Thần kinh mông trên","Thần kinh bịt","Thần kinh mông dưới","Thần kinh ngồi"],"ans":"A"},{"id":171,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Cơ nào sau đây KHÔNG thuộc nhóm cơ sâu vùng mông?","opts":["Cơ hình lê","Cơ sinh đôi trên","Cơ vuông đùi","Cơ mông bé"],"ans":"D"},{"id":172,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Thần kinh nào chi phối cho cơ mông bé?","opts":["Thần kinh mông trên","Thần kinh bịt","Thần kinh mông dưới","Thần kinh thẹn"],"ans":"A"},{"id":173,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Phần nào dưới đây KHÔNG là nguyên ủy của cơ mông lớn?","opts":["Mép ngoài mào chậu.","Xương cùng xương cụt","Diện cơ mông.","Hố chậu."],"ans":"D"},{"id":174,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Chức năng chính của các cơ vùng cẳng chân trước là gì?","opts":["Gấp cẳng chân.","Duỗi cẳng chân","Nghiêng trong bàn chân.","Nghiêng ngoài bàn chân."],"ans":"C"},{"id":175,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Chức năng chính của các cơ vùng cẳng chân sau là gì?","opts":["Duỗi cẳng chân.","Gấp cẳng chân.","Xoay ngoài cẳng chân","Xoay trong cẳng chân."],"ans":"B"},{"id":176,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Cấu trúc nào sau đây bám từ gai chậu trước trên đến củ xương mu?","opts":["Liềm bẹn","Dây chằng bẹn","Dây chằng lược","Dãy chậu chày."],"ans":"B"},{"id":177,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Dây chằng nào sau đây nằm trong bao khớp hông?","opts":["Dây chằng chậu đùi","Dây chằng chỏm đùi","Dây chằng ngồi đùi","Dây chằng mu đùi"],"ans":"B"},{"id":178,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Dây thần kinh nào vận động nhóm cơ vùng đùi trong?","opts":["Thần kinh ngồi","Thần kinh đùi","Thần kinh bịt","Thần kinh thẹn."],"ans":"C"},{"id":179,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Động mạch nào cấp máu cho cơ vùng đùi sau?","opts":["Động mạch mũ đùi ngoài","Động mạch mũ đùi trong.","Động mạch đùi sâu","Động mạch đùi."],"ans":"C"},{"id":180,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Các cơ vùng cẳng chân ngoài do thần kinh nào vận động?","opts":["Thần kinh chày","Thần kinh mác nông","Thần kinh mác sâu","Thần kinh gan chân trong"],"ans":"B"},{"id":181,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Cơ nào sau đây ở vùng cổ bên chia động mạch dưới đòn làm 3 đoạn?","opts":["Cơ vai móng","Cơ bậc thang trước","Cơ bậc thang giữa","Cơ bậc thang sau"],"ans":"B"},{"id":182,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Cơ nào ở vùng mặt tham gia vào nét mặt vui cười?","opts":["Cơ nâng môi trên cánh mũi, cơ hạ góc miệng, hạ môi dưới.","Cơ nâng góc miệng, cơ cắn, cơ mút.","Cơ cơ gò má lớn, cơ gò má bé, cơ hạ môi dưới.","Cơ nâng môi trên cánh mũi, cơ nâng môi trên, cơ nâng góc miệng, cơ gò má lớn, cơ gò má bé."],"ans":"D"},{"id":183,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Tìm câu SAI khi nói về đặc điểm của cơ ức đòn chũm?","opts":["Là cơ lớn nhất vùng cổ bên.","Do dây thần kinh số X vận động","Ở bờ trước cơ ức đòn chũm có bao cảnh.","Bờ sau ức đòn chũm có đám rối thấn kinh cổ."],"ans":"B"},{"id":184,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Giới hạn của tam giác cảnh gồm 3 cạnh: Cạnh trên là bụng sau cơ nhị thân, cạnh sau là bờ trước cơ ức đòn chũm, cạnh trước là cơ nào?","opts":["Cơ ưc móng","Cơ ưc giáp","Bụng trên cơ vai móng","Bụng dưới cơ vai móng"],"ans":"C"},{"id":185,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Đám rối thần kinh cổ, đi ra vùng cổ, giữa 2 cơ nào?","opts":["Cơ bậc thang trước và cơ vai móng","Cơ bậc thang trước và cơ bậc thang giữa","Cơ bậc thang giữa và cơ bậc thang sau.","Cơ bậc thang sau và cơ nâng vai."],"ans":"B"},{"id":186,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Dây thần kinh phụ vận động cho cơ nào?","opts":["Cơ bậc thang trước và cơ bậc thang giữa","Cơ bậc thang giữa và cơ bậc thang sau","Cơ bậc thang sau và cơ nâng vai","Cơ thang và cơ ức đòn chũm"],"ans":"D"},{"id":187,"part":2,"partName":"Phần 2: Hệ Cơ & Giải phẫu Định khu","q":"Cơ nào ở vùng cổ bên là cơ mốc để tìm bó mạch cảnh và đám rối thần kinh cổ?","opts":["Cơ bậc thang trước.","Cơ bậc thang giữa","Cơ bậc thang sau","Cơ ức đòn chũm"],"ans":"D"},{"id":188,"part":3,"partName":"Phần 3: Hệ ĐM Cảnh, ĐM Dưới đòn & Bao cảnh","q":"Động mạch cảnh chung phải xuất phát từ động mạch nào?","opts":["Động mạch dưới đòn phải.","Động mạch thân tay đầu","Cung động mạch chủ","Động mạch chủ ngực"],"ans":null},{"id":189,"part":3,"partName":"Phần 3: Hệ ĐM Cảnh, ĐM Dưới đòn & Bao cảnh","q":"Động mạch cảnh chung trái xuất phát từ động mạch nào?","opts":["Động mạch dưới đòn trái","Động mạch thân tay đầu","ĐM chủ ngực","Cung động mạch chủ"],"ans":null},{"id":190,"part":3,"partName":"Phần 3: Hệ ĐM Cảnh, ĐM Dưới đòn & Bao cảnh","q":"Động mạch cảnh chung trái dài hơn động mạch cảnh chung phải, vì có đoạn nằm trong phần nào?","opts":["Cổ","Ngực.","Trung thất trước","Trung thất sau"],"ans":null},{"id":191,"part":3,"partName":"Phần 3: Hệ ĐM Cảnh, ĐM Dưới đòn & Bao cảnh","q":"Động mạch cảnh chung, tĩnh mạch cảnh trong, nằm trong bao cảnh, ở bờ trước cơ nào?","opts":["Cơ vai móng","Cơ nhị thân","Cơ ức đòn chũm","Cơ bậc thang trước"],"ans":null},{"id":192,"part":3,"partName":"Phần 3: Hệ ĐM Cảnh, ĐM Dưới đòn & Bao cảnh","q":"Động mạch cảnh chung, tĩnh mạch cảnh trong, và thần kinh nào nằm trong bao cảnh?","opts":["Thần kinh thiệt hầu(IX)","Thần kinh lang thang (X)","Thần kinh phụ (XI)","Thần kinh hạ thiệt (XII)"],"ans":null},{"id":193,"part":3,"partName":"Phần 3: Hệ ĐM Cảnh, ĐM Dưới đòn & Bao cảnh","q":"Nơi chia đôi của ĐM cảnh chung thành 2 đm: cảnh trong và cảnh ngoài, tương ứng với bờ trên sụn nào?","opts":["Sụn nắp","Sụn giáp","Sụn nhẫn","Sụn phiễu"],"ans":null},{"id":194,"part":3,"partName":"Phần 3: Hệ ĐM Cảnh, ĐM Dưới đòn & Bao cảnh","q":"ĐM cảnh trong chui vào não, nằm trong ống cảnh, lướt qua lỗ rách, đến mỏm yên trước chia bao nhiêu nhánh tận cấp máu cho não?","opts":["2 nhánh tận","3 nhánh tận","4 nhánh tận","5 nhánh tận"],"ans":null},{"id":195,"part":3,"partName":"Phần 3: Hệ ĐM Cảnh, ĐM Dưới đòn & Bao cảnh","q":"ĐM cảnh trong nằm trong xoang tĩnh mạch nào, ở 2 bên thân xương bướm?","opts":["Xoang TM dọc trên","Xoang TM dọc dưới.","Xoang TM hang","Xoang TM ngang"],"ans":null},{"id":196,"part":3,"partName":"Phần 3: Hệ ĐM Cảnh, ĐM Dưới đòn & Bao cảnh","q":"Cấp máu cho đại não là ĐM nào?","opts":["ĐM cảnh ngoài","ĐM cảnh trong","ĐM thông sau","ĐM não sau"],"ans":null},{"id":197,"part":3,"partName":"Phần 3: Hệ ĐM Cảnh, ĐM Dưới đòn & Bao cảnh","q":"Nhánh nào của ĐM nền, nằm trong rãnh cầu cuống não, dinh dưỡng mặt dưới não, tiểu não và thùy chẩm?","opts":["ĐM não trước.","ĐM não giữa","ĐM não sau","ĐM thông sau"],"ans":null},{"id":198,"part":3,"partName":"Phần 3: Hệ ĐM Cảnh, ĐM Dưới đòn & Bao cảnh","q":"Động mạch cảnh chung trái xuất phát từ động mạch nào?","opts":["Động mạch dưới đòn trái","Động mạch thân tay đầu","ĐM chủ ngực","Cung động mạch chủ"],"ans":null},{"id":199,"part":3,"partName":"Phần 3: Hệ ĐM Cảnh, ĐM Dưới đòn & Bao cảnh","q":"Dây thần kinh nào nằm sau ĐM cảnh chung, và tĩnh mạch cảnh trong, đoạn trong bao cảnh?","opts":["Thần kinh IX","Thần kinh X","Thần kinh XI","Thần kinh XII"],"ans":null},{"id":200,"part":3,"partName":"Phần 3: Hệ ĐM Cảnh, ĐM Dưới đòn & Bao cảnh","q":"Nhánh nào của ĐM cảnh trong dinh dưỡng mặt trong não?","opts":["Động mạch nền.","Động mạch não giữa.","Động mạch não trước","Động mạch não sau."],"ans":null},{"id":201,"part":3,"partName":"Phần 3: Hệ ĐM Cảnh, ĐM Dưới đòn & Bao cảnh","q":"Nhánh nào của ĐM cảnh trong dinh dưỡng mặt trên ngoài não?","opts":["Động mạch nền.","Động mạch não giữa.","Động mạch não trước","Động mạch não sau."],"ans":null},{"id":202,"part":3,"partName":"Phần 3: Hệ ĐM Cảnh, ĐM Dưới đòn & Bao cảnh","q":"Động mạch cảnh chung phải xuất phát từ động mạch nào?","opts":["Động mạch dưới đòn phải","Cung động mạch chủ","Động mạch thân tay đầu","Động mạch chủ ngực."],"ans":null},{"id":203,"part":3,"partName":"Phần 3: Hệ ĐM Cảnh, ĐM Dưới đòn & Bao cảnh","q":"ĐM cảnh ngoài cho 2 nhánh tận là ĐM hàm và ĐM thái dương nông, nơi phân chia tương ứng với phần nào của xương hàm dưới?","opts":["Cành hàm","Lồi cầu xương hàm dưới","Mỏm vẹt xương hàm dưới","Cổ xương hàm dưới"],"ans":null},{"id":204,"part":3,"partName":"Phần 3: Hệ ĐM Cảnh, ĐM Dưới đòn & Bao cảnh","q":"Động mạch nào là nhánh bên của động mạch hàm, khi đứt sẽ gây khối máu tụ ngoài màng cứng?.","opts":["ĐM não giữa","ĐM màng não giữa","ĐM não trước.","ĐM não sau"],"ans":null},{"id":205,"part":3,"partName":"Phần 3: Hệ ĐM Cảnh, ĐM Dưới đòn & Bao cảnh","q":"Nhánh nào của ĐM nền dinh dưỡng tiểu não và thùy chẩm?","opts":["Động mạch não trước.","Động mạch não giữa","Động mạch não sau","Động tiểu não trên"],"ans":null},{"id":206,"part":3,"partName":"Phần 3: Hệ ĐM Cảnh, ĐM Dưới đòn & Bao cảnh","q":"Động mạch đốt sống là nhánh của động mạch nào?","opts":["Động mạch thân tay đầu","Cung động mạch chủ","Động mạch dưới đòn","Động mạch nách"],"ans":null},{"id":207,"part":3,"partName":"Phần 3: Hệ ĐM Cảnh, ĐM Dưới đòn & Bao cảnh","q":"Trong bao cảnh có ĐM cảnh chung, thần kinh lang thang và tĩnh mạch nào?","opts":["Tĩnh mạch cảnh ngoài.","Tĩnh mạch cảnh trong.","Tĩnh mạch cảnh trước","Tĩnh mạch giáp dưới"],"ans":null},{"id":208,"part":3,"partName":"Phần 3: Hệ ĐM Cảnh, ĐM Dưới đòn & Bao cảnh","q":"ĐM nào sau đây KHÔNG thuộc nhánh bên của ĐM cảnh ngoài?","opts":["ĐM giáp trên","ĐM giáp dưới","ĐM lưỡi","ĐM mặt"],"ans":null},{"id":209,"part":3,"partName":"Phần 3: Hệ ĐM Cảnh, ĐM Dưới đòn & Bao cảnh","q":"ĐM nào sau đây KHÔNG thuộc nhánh bên của ĐM cảnh ngoài?","opts":["ĐM tai sau","ĐM mặt","ĐM giáp trên","ĐM giáp dưới"],"ans":null},{"id":210,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Đường hô hấp trên chia ra bao nhiêu phần?","opts":["2 phần","3 phần","4 phần","5 phần"],"ans":null},{"id":211,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Hầu chia ra bao nhiêu phần?","opts":["2 phần","3 phần","4 phần","5 phần"],"ans":null},{"id":212,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Đường hô hấp trên gồm có: mũi, hầu và phần nào nữa?","opts":["Hầu mũi","Hầu miệng","Hầu thanh quản","Khí quản"],"ans":null},{"id":213,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Chức năng nào sau đây KHÔNG phải của đường hô hấp trên?","opts":["Dẫn khí","Làm ẩm không khí","Làm ẩm không khí","Trao đổi khí"],"ans":null},{"id":214,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"2 dây thân kinh nào cảm giác vùng mũi ngoài?","opts":["Thần kinh I và V2","Thần kinh V1 và V2","Thần kinh V2 và V3","Thần kinh IV và VI"],"ans":null},{"id":215,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Hai dây thân kinh nào cảm giác vùng mũi trong?","opts":["Thần kinh I và V2","Thần kinh V1 và V2","Thần kinh V2 và V3","Thần kinh IV và VI"],"ans":null},{"id":216,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Phần có lông và da ở phía trước ổ mũi gọi là gì?","opts":["Lỗ mũi trước","Tiền đình mũi","Thềm mũi","Xoăn mũi dưới"],"ans":null},{"id":217,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Phần chuyển tiếp giữa da và niêm mạc trong ổ mũi gọi là gì?","opts":["Lỗ mũi trước","Tiền đình mũi","Thềm mũi","Xoăn mũi dưới"],"ans":null},{"id":218,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Phần nào dẫn nước mắt đi từ túi lệ, đỗ vào ngách mũi dưới, làm ẩm niêm mạc mũi?","opts":["Ống tuyến mang tai","Ống lệ mũi","Ống cánh tay","Ống cổ tay"],"ans":null},{"id":219,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Dây thần kinh nào dẫn truyền mùi từ phần khứu giác niêm mạc mũi, lên hành khứu ở não?","opts":["Thần kinh số I","Thần kinh V1","Thần kinh V2","Thần kinh V3"],"ans":null},{"id":220,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Dây thần kinh nào nhận cảm giác đau trong ổ mũi?","opts":["Thần kinh số I","Thần kinh V1","Thần kinh V2","Thần kinh V3"],"ans":null},{"id":221,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Ở thành trên hầu mũi có tuyến hạnh nhân nào?","opts":["Hạnh nhân vòi","Hạnh nhân hầu","Hạnh nhân khẩu cái","Hạnh nhân lưỡi"],"ans":null},{"id":222,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Ở thành bên hầu mũi có tuyến hạnh nhân nào?","opts":["Hạnh nhân vòi","Hạnh nhân hầu","Hạnh nhân khẩu cái","Hạnh nhân lưỡi"],"ans":null},{"id":223,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Ở thành bên hầu miệng có tuyến hạnh nhân nào?","opts":["Hạnh nhân vòi","Hạnh nhân hầu","Hạnh nhân khẩu cái","Hạnh nhân lưỡi"],"ans":null},{"id":224,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Ở thành trước hầu miệng có tuyến hạnh nhân nào?","opts":["Hạnh nhân vòi","Hạnh nhân hầu","Hạnh nhân khẩu cái","Hạnh nhân lưỡi"],"ans":null},{"id":225,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Ở thành dưới của hầu mũi là thành phần nào?","opts":["Lỗ mũi sau.","Khẩu cái mềm","Phần nền xương chẩm","Đốt sống cổ 1 và 2"],"ans":null},{"id":226,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Ở thành trước của hầu mũi là thành phần nào?","opts":["Lỗ mũi sau","Khẩu cái mềm","Phần nền xương chẩm","Đốt sống cổ 1 và 2"],"ans":null},{"id":227,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Ở thành trên của hầu mũi là thành phần nào?","opts":["Lỗ mũi sau","Khẩu cái mềm","Phần nền xương chẩm","Đốt sống cổ 1 và 2"],"ans":null},{"id":228,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Ở thành sau của hầu mũi là thành phần nào?","opts":["Lỗ mũi sau","Khẩu cái mềm","Phần nền xương chẩm","Đốt sống cổ 1 và 2"],"ans":null},{"id":229,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Ở thành bên của hầu miệng là thành phần nào?","opts":["Khẩu cái mềm","Hạnh nhân khẩu cái","Hạnh nhân lưỡi.","Đốt sống cổ 3 và 4"],"ans":null},{"id":230,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Ở thành trên của hầu miệng là thành phần nào?","opts":["Khẩu cái mềm","Hạnh nhân khẩu cái","Hạnh nhân lưỡi.","Đốt sống cổ 3 và 4"],"ans":null},{"id":231,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Ở thành trước của hầu miệng là thành phần nào?","opts":["Khẩu cái mềm","Hạnh nhân khẩu cái","Hạnh nhân lưỡi.","Đốt sống cổ 3 và 4"],"ans":null},{"id":232,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Ở thành sau của hầu miệng là thành phần nào?","opts":["Khẩu cái mềm","Hạnh nhân khẩu cái","Hạnh nhân lưỡi.","Đốt sống cổ 3 và 4"],"ans":null},{"id":233,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Lỗ hầu vòi tai nằm ở thành nào của hầu mũi?","opts":["Thành trên","Thành bên","Thành trước","Thành dưới"],"ans":null},{"id":234,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Dây thần kinh nào vận đông cho hầu hết các cơ thanh quản, khi bị tổn thương sẽ gây khàn giọng?","opts":["Thần kinh VII","Thần kinh IX","Thần kinh thanh quản trên","Thần kinh quặt ngược thanh quản"],"ans":null},{"id":235,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Dây thần kinh nào cảm gíac rễ lưỡi và phần trên nắp thanh môn, khi bị tổn thương sẽ gây nuốt sặc?","opts":["Thần kinh IX","Thần kinh X","Thần kinh thanh quản trên","Thần kinh thanh quản dưới"],"ans":null},{"id":236,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Dây thần kinh nào cảm gíac nửa trên thanh quản?","opts":["Thần kinh IX","Thần kinh X","Thần kinh thanh quản trên","Thần kinh thanh quản dưới"],"ans":null},{"id":237,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Dây thần kinh nào cảm gíac nửa dưới thanh quản?","opts":["Thần kinh IX","Thần kinh X","Thần kinh thanh quản trên","Thần kinh quặt ngược thanh quản"],"ans":null},{"id":238,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Xoang sàng được chia làm 3 nhóm, nằm 2 bên ổ mũi gồm bao nhiêu xoang?","opts":["1 đến 3 xoang","3 đến 18 xoang.","18 đến 25 xoang","25đến 30 xoang"],"ans":null},{"id":239,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Nhóm xoang sàng trước và xoang trán đỗ vào ngách mũi nào?","opts":["Ngách mũi trên cùng.","Ngách mũi trên.","Ngách mũi giữa","Ngách mũi dưới"],"ans":null},{"id":240,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Nhóm xoang sàng giữa và xoang hàm, đỗ vào ngách mũi nào?","opts":["Ngách mũi trên cùng.","Ngách mũi trên.","Ngách mũi giữa","Ngách mũi dưới"],"ans":null},{"id":241,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Nhóm xoang sàng sau và xoang bướm, đỗ vào ngách mũi nào?","opts":["Ngách mũi trên cùng.","Ngách mũi trên.","Ngách mũi giữa","Ngách mũi dưới"],"ans":null},{"id":242,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Xoang nào nằm ở thành trên của hầu mũi, và trước phần nền xương chẩm?","opts":["Xoang hàm.","Xoang sàng.","Xoang bướm","Xoang trán"],"ans":null},{"id":243,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Xoang nào lớn nhất trong các xoang cạnh mũi?","opts":["Xoang trán","Xoang hàm","Xoang sàng","Xoang bướm"],"ans":null},{"id":244,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Xoang hàm đỗ vào ngách mũi nào?","opts":["Ngách mũi trên cùng.","Ngách mũi trên.","Ngách mũi giữa","Ngách mũi dưới"],"ans":null},{"id":245,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Xoang trán đỗ vào ngách mũi nào?","opts":["Ngách mũi trên cùng.","Ngách mũi trên.","Ngách mũi giữa","Ngách mũi dưới"],"ans":null},{"id":246,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Hai dây thân kinh nào cảm giác vùng mũi ngoài?","opts":["Thần kinh I và V2","Thần kinh V1 và V2","Thần kinh V2 và V3","Thần kinh IV và VI"],"ans":null},{"id":247,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Hai dây thân kinh nào cảm giác vùng mũi trong?","opts":["Thần kinh I và V2","Thần kinh V1 và V2","Thần kinh V2 và V3","Thần kinh IV và VI"],"ans":null},{"id":248,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Phần nào dẫn nước mắt đi từ túi lệ, đỗ vào ngách mũi dưới?","opts":["Ống tuyến mang tai.","Ống lệ mũi","Ống cánh tay","Ống cổ tay"],"ans":null},{"id":249,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Dây thần kinh nào cảm giác khứu giác phía trong mũi?","opts":["Thần kinh số I","Thần kinh V1","Thần kinh V2","Thần kinh V3"],"ans":null},{"id":250,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Ở thành sau của hầu miệng là thành phần nào?","opts":["Khẩu cái mềm","Hạnh nhân khẩu cái","Rễ lưỡi.","Đốt sống cổ 3 và 4"],"ans":null},{"id":251,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Ở thành dưới của hầu mũi là thành phần nào?","opts":["Khẩu cái mềm","Khẩu cái cứng","Hạnh nhân khẩu cái","Hạnh nhân hầu."],"ans":null},{"id":252,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Lỗ hầu vòi tai nằm ở thành nào của hầu mũi?","opts":["Thành trên","Thành dưới","Thành bên","Thành trước"],"ans":null},{"id":253,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Chiều dài của hầu là bao nhiêu cm.?","opts":["10 cm","11 cm","12 cm","13 cm"],"ans":null},{"id":254,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Phần nào của hầu rộng nhất?","opts":["Hầu mũi","Hầu miệng","Hầu thanh quản","Chỗ nối với thực quản"],"ans":null},{"id":255,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Phần nào của hầu hẹp nhất?","opts":["Hầu mũi","Hầu miệng","Hầu thanh quản","Chỗ nối với thực quản"],"ans":null},{"id":256,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Thành trước của hầu mũi là thành phần nào?","opts":["Phần nền xương chẩm","Lỗ mũi sau","Lưỡi gà","Đốt sống cổ 1, 2."],"ans":null},{"id":257,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Thành sau của hầu mũi là thành phần nào?","opts":["Phần nền xương chẩm","Lỗ mũi sau","Lưỡi gà","Đốt sống cổ 1, 2"],"ans":null},{"id":258,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Thành trên của hầu mũi là thành phần nào?","opts":["Phần nền xương chẩm","Lỗ mũi sau","Lưỡi gà","Đốt sống cổ 1, 2"],"ans":null},{"id":259,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Thành dưới của hầu mũi là thành phần nào?","opts":["Phần nền xương chẩm","Lỗ mũi sau","Lưỡi gà","Đốt sống cổ 1, 2"],"ans":null},{"id":260,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Thành sau của hầu miệng là thành phần nào?","opts":["Rễ lưỡi","Hố hạnh nhân","Lưỡi gà","Đốt sống cổ 3, 4"],"ans":null},{"id":261,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Thành trước của hầu miệng là thành phần nào?","opts":["Rễ lưỡi","Hố hạnh nhân","Lưỡi gà","Đốt sống cổ 3, 4"],"ans":null},{"id":262,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Thành trên của hầu miệng là thành phần nào?","opts":["Rễ lưỡi","Hố hạnh nhân","Khẩu cái mềm","Đốt sống cổ 3, 4"],"ans":null},{"id":263,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Thành dưới của hầu miệng là thành phần nào?","opts":["Rễ lưỡi","Hố hạnh nhân","Lưỡi gà","Sụn nắp thanh môn"],"ans":null},{"id":264,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Hạnh nhân hầu nằm ở thành nào của hầu mũi?","opts":["Thành trước","Thành sau","Thành trên","Thành dưới."],"ans":null},{"id":265,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Hạnh nhân khẩu cái (Amydal) nằm ở thành nào của hầu miệng?","opts":["Thành trước","Thành sau","Thành bên","Thành dưới."],"ans":null},{"id":266,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Sụn đầu tiên của thanh quản là sụn nào?","opts":["Sụn phễu","Sụn nắp","Sụn giáp","Sụn nhẫn"],"ans":null},{"id":267,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Giữa 2 tuyến hạnh nhân khẩu cái là phần nào của hầu miệng?","opts":["Khẩu cái cứng","Khẩu cái mềm","Hạnh nhân lưỡi","Sụn nắp thanh môn"],"ans":null},{"id":268,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Dây thần kinh thiệt hầu(IX), cảm giác phần nào của hầu?","opts":["Hầu mũi","Hầu miệng","Nửa trên thanh quản","Nửa dưới thanh quản"],"ans":null},{"id":269,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Dây thần kinh thanh quản trên, cảm giác phần nào?","opts":["Hầu mũi","Hầu miệng","Nửa trên thanh quản","Nửa dưới thanh quản"],"ans":null},{"id":270,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Dây thần kinh quặt ngược thanh quản, cảm giác phần nào?","opts":["Hầu mũi","Hầu miệng","Nửa trên thanh quản","Nửa dưới thanh quản"],"ans":null},{"id":271,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Dây thần kinh nào vận động cơ nhẫn giáp?","opts":["Thần kinh thiệt hầu","Thần kinh hạ thiệt","Thần kinh thanh quản trên","Thần kinh quặt ngược thanh quản"],"ans":null},{"id":272,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Cơ nào liên quan 1/3 trên thực quản?","opts":["Cơ khít hầu trên","Cơ khít hầu giữa","Cơ khít hầu dưới","Cơ trâm hầu."],"ans":null},{"id":273,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Thanh quản đi từ xương móng đến sụn nhẫn, tương ứng với đốt sống cổ mấy?","opts":["Đốt sống cổ 1,2, 3.","Đốt sống cổ 2,3, 4.","Đốt sống cổ 4,5, 6.","Đốt sống cổ 5, 6, 7"],"ans":null},{"id":274,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Thanh quản ở nam dài bao nhiêu cm?","opts":["3cm.","4cm.","5cm.","6cm."],"ans":null},{"id":275,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Lồi thanh quản nằm ở sụn nào?","opts":["Sụn nắp.","Sụn phễu.","Sụn giáp.","Sụn nhẫn."],"ans":null},{"id":276,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Hai mảnh sụn giáp của nam hợp lại tạo thành 1 góc bao nhiêu độ?","opts":["70 độ","80 độ","90 độ","100 độ"],"ans":null},{"id":277,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Dây thanh âm căng từ sụn nào đến sụn nào?","opts":["Sụn nắp đến sụn phễu.","Sụn giáp đến sụn phễu.","Sụn nhẫn đến sụn phễu","Sụn sừng đến sụn phễu"],"ans":null},{"id":278,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Giữa nếp thanh âm và nếp tiền đình gọi là gì?","opts":["Tiền đình thanh quản.","Ổ dưới thanh môn","Thung lũng nắp thanh môn","Thanh thất"],"ans":null},{"id":279,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Vòi tai nằm dưới nền sọ, xuyên qua cơ nào?","opts":["Cơ khít hầu trên.","Cơ khít hầu giữa.","Cơ khít hầu dưới.","Cơ trâm hầu."],"ans":null},{"id":280,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Dây thần kinh nào cảm giác cho da mũi ngoài?","opts":["Thần kinh I và II","Thần kinh III và IV","Thần kinh V1 và V2","Thần kinh V và VII’"],"ans":null},{"id":281,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Dây thần kinh nào chi phối cho mũi trong?","opts":["Thần kinh I, V1.","Thần kinh I, V2","Thần kinh I, V3","Thần kinh I, V"],"ans":null},{"id":282,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Tuyến hạnh nhân nào nằm ở xung quanh lỗ hầu vòi tai?","opts":["Hạnh nhân khẩu cái","Hạnh nhân hầu","Hạnh nhân vòi","Hạnh nhân lưỡi"],"ans":null},{"id":283,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Lỗ hầu vòi tai nằm ở thành nào của hầu mũi?","opts":["Thành trên","Thành dưới","Thành sau","Thành bên"],"ans":null},{"id":284,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Khẩu cái cứng và khẩu cái mềm, nằm ở thành nào của ổ mũi?","opts":["Thành trên","Thành dưới","Thành trước","Thành sau"],"ans":null},{"id":285,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Vách mũi được tạo bởi 2 xương nào?","opts":["Xương mũi, mảnh ngang xương sàng.","Xương lá mía, mảnh thẳng xương sàng.","Xương bướm, xương mũi.","Xương gò má, xương hàm trên."],"ans":null},{"id":286,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Ở 2 thành bên ổ mũi có bao nhiêu xương xoăn mũi?","opts":["không có xương xoăn.","1 xương xoăn","2 xương xoăn","3 xương xoăn"],"ans":null},{"id":287,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Xoang sàng chia 3 nhóm: xoang sàng trước, giữa và sau, nhóm xoang sàng trước và giữa cùng đỗ vào ngách mũi nào?","opts":["Ngách mũi trên cùng.","Ngách mũi trên.","Ngách mũi giữa.","Ngách mũi dưới."],"ans":null},{"id":288,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Xoang bướm cùng với xoang nào đỗ vào ngách mũi trên?","opts":["Xoang sàng trước","Xoang sàng giữa","Xoang sàng sau","Xoang trán"],"ans":null},{"id":289,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Xoang sàng trước, xoang sàng giữa, xoang trán và xoang nào đỗ vào ngách mũi giữa?","opts":["Xoang sàng sau","Xoang hàm","Xoang bướm","Xoang chũm"],"ans":null},{"id":290,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Ở 2 thành bên ổ mũi có bao nhiêu ngách mũi?","opts":["2 ngách mũi","3 ngách mũi","4 ngách mũi","5ngách mũi"],"ans":null},{"id":291,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Xoang bướm và xoang sàng sau, cùng đỗ vào ngách mũi nào?","opts":["Ngách mũi trên cùng.","Ngách mũi trên.","Ngách mũi giữa.","Ngách mũi dưới."],"ans":null},{"id":292,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Xoang trán đỗ vào nghách mũi nào?","opts":["Ngách mũi trên cùng","Ngách mũi trên.","Ngách mũi giữa","Ngách mũi dưới"],"ans":null},{"id":293,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Xoang sàng sau và xoang bướm đỗ vào nghách mũi nào?","opts":["Ngách mũi trên cùng","Ngách mũi trên.","Ngách mũi giữa","Ngách mũi dưới"],"ans":null},{"id":294,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Nơi tập trung tế bào thần kinh khứu giác nằm ở phần nào của ổ mũi?","opts":["Thềm mũi.","Phần thở niêm mạc mũi","Phần khứu niêm mạc mũi","Tiền đình mũi."],"ans":null},{"id":295,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Phần có da và lông mũi để cản bụi gọi là gì?","opts":["Tiền đình mũi","Thềm mũi","Ngách mũi","Phần thở niêm mạc mũi."],"ans":null},{"id":296,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Nhận cảm giác đau của ổ mũi là thần kinh nào?","opts":["Thần kinh I","Thần kinh V1","Thần kinh V2","Thần kinh V3"],"ans":null},{"id":297,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Nhận và dẫn truyền mùi, đi từ phần khứu niêm mạc mũi, đến hành khứu ở não, là thần kinh nào?","opts":["Thần kinh I","Thần kinh V1","Thần kinh V2","Thần kinh V3"],"ans":null},{"id":298,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Ống nào sau đây đỗ vào ngách mũi dưới?","opts":["Ống tiểu lệ quản trên.","Ống tiểu lệ quản dưới","Ống lệ mũi","Ống tuyến lệ."],"ans":null},{"id":299,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Hạnh nhân khẩu cái (Amydal) nằm ở thành nào hầu miệng?","opts":["Thành trên","Thành dưới","Thành trước","Thành bên"],"ans":null},{"id":300,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Tìm câu SAI khi nói về hệ hô hấp.?","opts":["Hệ hô hấp gồm 2 phần: đường hô hấp trên và đường hô hấp dưới","Đường hô hấp trên gồm: mũi, hầu, thanh quản. Chức năng: dẫn khí, làm ấm và ẩm không khí.","Đường hô hấp dưới gồm: Khí quản và 2 phổi.","Chức năng: Trao đổi khí."],"ans":null},{"id":301,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Xoang nào KHÔNG đỗ vào ngách mũi giữa?","opts":["Xoang hàm","Xoang trán","Xoang sàng trước","Xoang sàng sau"],"ans":null},{"id":302,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Cơ nào sau đây khi co sẽ làm đóng thanh môn?","opts":["Cơ nhẫn phiễu bên.","Cơ nhẫn phiễu sau.","Cơ giáp phiễu","Cơ giáp nhẫn"],"ans":null},{"id":303,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Cơ nào sau đây khi co sẽ làm mở thanh môn?","opts":["Cơ nhẫn phiễu bên.","Cơ nhẫn phiễu sau","Cơ giáp phiễu","Cơ giáp nhẫn"],"ans":null},{"id":304,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Thành phần nào sau đây qua khe giữa nền sọ và cơ khít hầu trên?","opts":["Thần kinh hạ thiệt","Động mạch lưỡi","Cơ trâm móng","Vòi tai"],"ans":null},{"id":305,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Thần kinh nào sau đây chui qua khe dưới cơ khít hầu dưới?","opts":["TK thiệt hầu","TK thanh quản trên","TK quặt ngược thanh quản","Thần kinh hạ thiệt"],"ans":null},{"id":306,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Xoang nào sau đây KHÔNG đỗ vào ngách mũi giữa?","opts":["Xoang hàm.","Xoang trán.","Xoang sàng trước.","Xoang bướm."],"ans":null},{"id":307,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Thành trên của hầu mũi là nền sọ (vòm họng), có tuyến hạnh nhân gì?","opts":["Hạnh nhân vòi","Hạnh nhân hầu","Hạnh nhân khẩu cái","Hạnh nhân lưỡi"],"ans":null},{"id":308,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Ở 2 thành bên của hầu miệng có tuyến hạnh nhân gì?","opts":["Hạnh nhân vòi","Hạnh nhân hầu","Hạnh nhân khẩu cái","Hạnh nhân lưỡi"],"ans":null},{"id":309,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Phía dưới thanh quản thông với khí quản, phía trên trước có sụn nào?","opts":["Sụn giáp","Sụn nắp","Cung sụn nhẫn","Sụn phiễu"],"ans":null},{"id":310,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Vị trí thanh quản nằm ở giữa cổ, dưới xương móng, trên khí quản, tương ứng từ đốt sống cổ nào?","opts":["Đốt sống cổ 2 đến 4","Đốt sống cổ 3 đến 5","Đốt sống cổ 4 đến 6.","Đốt sống cổ 5 đến 7."],"ans":null},{"id":311,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Thành phần nào sau đây qua khe giữa nền sọ và cơ khít hầu trên?","opts":["Cơ nâng màng khẩu cái","Vòi tai","Thần kinh hạ thiệt","Thần kinh thiệt hầu"],"ans":null},{"id":312,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Thành phần nào sau đây qua khe giữa cơ khít hầu trên và cơ khít hầu giữa?","opts":["Cơ nâng màng khẩu cái","Cơ vòi hầu","Thần kinh hạ thiệt","Thần kinh thiệt hầu"],"ans":null},{"id":313,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Tìm câu SAI khi nói về niêm mạc mũi.?","opts":["Bao phủ tất cả các thành của hốc mũi và các xoang.","Niêm mạc mũi được chia làm 2 phần:Phần trên: là phần khứu giác, nơi tập trung tế bào thần kinh khứu giác(TK I).","Phần dưới, là phần hô hấp, có tuyến tiết dịch nhầy để tạo độ ẩm cho không khí, và có nhiều mao mạch để làm ấm không khí.","Phần hô hấp do thần kinh VII’chi phối."],"ans":null},{"id":314,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Tìm câu SAI khi nói về hầu.?","opts":["Hầu là ngã tư của đường hô hấp và tiêu hóa.","Cấu tạo bởi 1 ống xơ và cơ, đi từ nền sọ đến đốt sống cổ 6, nối tiếp với thực quản.","Hầu dài 15 cm, rộng nhất ở thực quản (5cm), hẹp nhất ở nền sọ (2cm).","Chia 3 phần: hầu mũi, hầu miệng, hầu thanh quản"],"ans":null},{"id":315,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Thành phần nào sau đây qua khe giữa cơ khít hầu giữa và cơ khít hầu dưới?","opts":["Nhánh ngoài TK thanh quản trên","Nhánh trong TK thanh quản trên","Nhánh thần kinh thiệt hầu","Nhánh TK quặt ngược thanh quản."],"ans":null},{"id":316,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Vách ngăn mũi được cấu tạo bởi các thành phần nào sau đây?","opts":["Mảnh thẳng xương sàng, xương lệ, xương bướm.","Sụn cánh mũi bé, xương gò má, xương bướm.","Sụn cánh mũi lớn, xương sàng và xương lá mía","Sụn vách mũi, mảnh thẳng xương sàng, xương lá mía."],"ans":null},{"id":317,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Các xoang nào sau đây đổ vào ngách mũi trên?","opts":["Xoang sàng trước và xoang bướm","Xoang sàng giữa và xoang bướm","Xoang sàng sau và xoang bướm","Xoang sàng trước và xoang trán."],"ans":null},{"id":318,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Xoang nào KHÔNG đỗ vào ngách mũi giữa?","opts":["Xoang hàm","Xoang trán","Xoang sàng giữa","Xoang sàng sau"],"ans":null},{"id":319,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Động mạch nào cấp máu cho phần trước của ổ mũi.?","opts":["Động mạch bướm khẩu cái","ĐM khẩu cái xuống","ĐM sàng trước và sau","ĐM môi trên"],"ans":null},{"id":320,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Động mạch nào cấp máu cho phần sau của ổ mũi.?","opts":["Động mạch bướm khẩu cái","ĐM khẩu cái xuống","ĐM sàng trước và sau","ĐM môi trên"],"ans":null},{"id":321,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Động mạch nào cấp máu cho thành ngoài và trong ổ mũi?.","opts":["Động mạch bướm khẩu cái","ĐM khẩu cái xuống","ĐM sàng trước và sau","ĐM môi trên"],"ans":null},{"id":322,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Động mạch nào cấp máu cho phần trước của vách mũi.?","opts":["Động mạch bướm khẩu cái","ĐM khẩu cái xuống","ĐM sàng trước và sau","ĐM môi trên"],"ans":null},{"id":323,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Phần nào chui qua khe giữa nền sọ và cơ khít hầu trên?","opts":["Vòi tai và động mạch khẩu cái lên.","Cơ trâm hầu và thần kinh thiệt hầu (IX).","Nhánh trong của TK thanh quản trên và đm thanh quản trên.","TK quặt ngược thanh quản và đm thanh quản dưới."],"ans":null},{"id":324,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Phần nào chui qua khe giữa cơ khít hầu trên và cơ khít hầu giữa?","opts":["Vòi tai và động mạch khẩu cái lên.","Cơ trâm hầu và thần kinh thiệt hầu (IX).","Nhánh trong của TK thanh quản trên và đm thanh quản trên.","TK quặt ngược thanh quản và đm thanh quản dưới."],"ans":null},{"id":325,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Phần nào chui qua khe giữa cơ khít hầu giữa và cơ khít hầu dưới?","opts":["Vòi tai và động mạch khẩu cái lên.","Cơ trâm hầu và thần kinh thiệt hầu (IX).","Nhánh trong của TK thanh quản trên và đm thanh quản trên.","TK quặt ngược thanh quản và đm thanh quản dưới."],"ans":null},{"id":326,"part":4,"partName":"Phần 4: Mũi, Xoang cạnh mũi, Hầu & Thanh quản","q":"Qua khe giữa cơ khít hầu dưới và thực quản là gì?","opts":["Vòi tai và động mạch khẩu cái lên.","Cơ trâm hầu và thần kinh thiệt hầu (IX).","Nhánh trong của TK thanh quản trên và đm thanh quản trên.","TK quặt ngược thanh quản và đm thanh quản dưới."],"ans":null},{"id":327,"part":5,"partName":"Phần 5: Ổ miệng (Răng, Lưỡi, Tuyến nước bọt)","q":"Thành trên ổ miệng là phần nào?","opts":["Xương mũi và xương sàng.","Xoăn mũi dưới và xương bướm.","Khẩu cái cứng và khẩu cái mềm.","Xương hàm dưới và xương móng."],"ans":null},{"id":328,"part":5,"partName":"Phần 5: Ổ miệng (Răng, Lưỡi, Tuyến nước bọt)","q":"Thành dưới của ổ miệng (nền miệng) là phần nào?","opts":["Xương hàm trên, lưỡi và vùng dưới lưỡi.","Xương móng, lưỡi và vùng dưới lưỡi.","Xương hàm dưới, lưỡi và vùng dưới lưỡi.","Xương khẩu cái, lưỡi và vùng dưới lưỡi."],"ans":null},{"id":329,"part":5,"partName":"Phần 5: Ổ miệng (Răng, Lưỡi, Tuyến nước bọt)","q":"Giữa 2 cung khẩu cái lưỡi và khẩu cái hầu là hố hạnh nhân chứa tuyến nào?","opts":["Hạnh nhân hầu.","Hạnh nhân khẩu cái.","Hạnh nhân vòi.","Hạnh nhân lưỡi."],"ans":null},{"id":330,"part":5,"partName":"Phần 5: Ổ miệng (Răng, Lưỡi, Tuyến nước bọt)","q":"Thần kinh nào vận động bài tiết tuyến nước bọt mang tai?","opts":["Thần kinh VII","Thần kinh VII’","Thần kinh IX","Thần kinh X"],"ans":null},{"id":331,"part":5,"partName":"Phần 5: Ổ miệng (Răng, Lưỡi, Tuyến nước bọt)","q":"Phần nào của răng KHÔNG nằm ở thân răng?","opts":["Men răng","Ngà răng","Buồng tủy răng","Chất xương răng"],"ans":null},{"id":332,"part":5,"partName":"Phần 5: Ổ miệng (Răng, Lưỡi, Tuyến nước bọt)","q":"Răng sữa có 20 cái, bắt đầu mọc từ tháng mấy đến tháng mấy?","opts":["Từ 4 tháng đến 15 tháng","Từ 5 tháng đến 20 tháng","Từ 6 tháng đến 30 tháng","Từ 12 tháng đến 36 tháng"],"ans":null},{"id":333,"part":5,"partName":"Phần 5: Ổ miệng (Răng, Lưỡi, Tuyến nước bọt)","q":"Răng vĩnh viễn có tất cả 32 cái, bắt đầu thay thế răng sũa từ lúc trẻ mấy tuổi đến mấy tuổi thì hoàn tất?","opts":["5 tuổi đến 10 tuổi.","6 tuổi đến 12 tuổi.","7 tuổi đến 15 tuổi.","8 tuổi đến 18 tuổi."],"ans":null},{"id":334,"part":5,"partName":"Phần 5: Ổ miệng (Răng, Lưỡi, Tuyến nước bọt)","q":"Thân lưỡi, ở 2/3 trước lưỡi do 2 dây thần kinh nào cảm giác?","opts":["TK VII và TK V1.","TK VII và TK V2.","TK VII’ và TK V3.","TK VII và TK VII’."],"ans":null},{"id":335,"part":5,"partName":"Phần 5: Ổ miệng (Răng, Lưỡi, Tuyến nước bọt)","q":"Rễ lưỡi, ở 1/3 sau lưỡi do 2 dây thần kinh nào cảm giác?","opts":["TK VII và TK VII’.","TK IX và TK X.","TK X và TK XI.","TK XI và TK XII."],"ans":null},{"id":336,"part":5,"partName":"Phần 5: Ổ miệng (Răng, Lưỡi, Tuyến nước bọt)","q":"Cơ nào sau đây KHÔNG thuộc nhóm cơ lưỡi?","opts":["Cơ dọc lưỡi trên","Cơ càm lưỡi","Cơ càm móng","Cơ trâm móng"],"ans":null},{"id":337,"part":5,"partName":"Phần 5: Ổ miệng (Răng, Lưỡi, Tuyến nước bọt)","q":"Thần kinh nào sau đây cảm giác vị giác ở 2/3 trước lưỡi?","opts":["TK V","TK VII","TK VII’.","TK IX."],"ans":null},{"id":338,"part":5,"partName":"Phần 5: Ổ miệng (Răng, Lưỡi, Tuyến nước bọt)","q":"Thần kinh nào sau đây vận động cho các cơ lưỡi?","opts":["TK thiệt hầu (IX).","TK lang thang (X)","TK phụ (XI)","TK hạ thiệt(XII)"],"ans":null},{"id":339,"part":5,"partName":"Phần 5: Ổ miệng (Răng, Lưỡi, Tuyến nước bọt)","q":"Động mạch lưỡi tách từ động mạch nào?","opts":["Động mạch cảnh chung","Động mạch cảnh trong","Động mạch cảnh ngoài","Động mạch dưới đòn"],"ans":null},{"id":340,"part":6,"partName":"Phần 6: 12 Đôi Thần kinh sọ, Lỗ nền sọ & Đám rối TK","q":"Cơ thang và cơ ức đòn chũm do thần kinh nào vận động?","opts":["Thần kinh IX","Thần kinh TK X","Thần kinh TK XI","Thần kinh TK XII"],"ans":null},{"id":341,"part":6,"partName":"Phần 6: 12 Đôi Thần kinh sọ, Lỗ nền sọ & Đám rối TK","q":"Qua lỗ sàng có thần kinh nào chui qua?","opts":["Thần kinh I","Thần kinh II","Thần kinh III","Thần kinh IV"],"ans":null},{"id":342,"part":6,"partName":"Phần 6: 12 Đôi Thần kinh sọ, Lỗ nền sọ & Đám rối TK","q":"Qua lỗ tròn có thần kinh nào chui qua?","opts":["Thần kinh V1","Thần kinh V2","Thần kinh V3","Thần kinh VI"],"ans":null},{"id":343,"part":6,"partName":"Phần 6: 12 Đôi Thần kinh sọ, Lỗ nền sọ & Đám rối TK","q":"Qua lỗ bầu dục có thần kinh nào chui qua?","opts":["Thần kinh V1","Thần kinh V2","Thần kinh V3","Thần kinh IV"],"ans":null},{"id":344,"part":6,"partName":"Phần 6: 12 Đôi Thần kinh sọ, Lỗ nền sọ & Đám rối TK","q":"Qua lỗ ống tai trong có thần kinh nào chui qua?","opts":["Thần kinh VI, VII, ,VIII","Thần kinh VII, VII’, VIII","Thần kinh VIII, IX, X","Thần kinh IX, X, XI"],"ans":null},{"id":345,"part":6,"partName":"Phần 6: 12 Đôi Thần kinh sọ, Lỗ nền sọ & Đám rối TK","q":"Hội lưu các xoang nằm ở mặt trong của xương nào?","opts":["Xương bướm","Xương thái dương","Xương đỉnh","Xương chẩm"],"ans":null},{"id":346,"part":6,"partName":"Phần 6: 12 Đôi Thần kinh sọ, Lỗ nền sọ & Đám rối TK","q":"Qua khe ổ mắt trên có dây thần kinh nào chui qua?","opts":["Thần kinh II, III, IV, VI","Thần kinh III, IV, V1, VI","Thần kinh III, IV, V2, VI","Thần kinh III, IV, V3, VI."],"ans":null},{"id":347,"part":6,"partName":"Phần 6: 12 Đôi Thần kinh sọ, Lỗ nền sọ & Đám rối TK","q":"Qua lỗ ống tai trong có các dây thần kinh nào chui qua?","opts":["Thần kinh III, IV, VI","Thần kinh IV, VI, VII.","Thần kinh VI, VII, VIII","Thần kinh VII, VII’, VIII"],"ans":null},{"id":348,"part":6,"partName":"Phần 6: 12 Đôi Thần kinh sọ, Lỗ nền sọ & Đám rối TK","q":"Dây thần kinh nào có chức năng ngửi, dẫn truyền mùi, đi từ tầng khứu niêm mạc mũi đến cơ quan khứu, nằm mặt dưới thùy trán của đại não?","opts":["Thần kinh I","Thần kinh II","Thần kinh III","Thần kinh IV"],"ans":null},{"id":349,"part":6,"partName":"Phần 6: 12 Đôi Thần kinh sọ, Lỗ nền sọ & Đám rối TK","q":"Dây thần kinh nào có chức năng nhìn, dẫn truyền thông tin về hình ảnh từ lớp võng mạc nhãn cầu lên não (ở cực chẩm)?","opts":["Thần kinh I","Thần kinh II","Thần kinh III","Thần kinh IV"],"ans":null},{"id":350,"part":6,"partName":"Phần 6: 12 Đôi Thần kinh sọ, Lỗ nền sọ & Đám rối TK","q":"Dây thần kinh nào có chức năng vận động 5 cơ nhãn cầu(cơ nâng mi trên, cơ thẳng trên, cơ thẳng trong, cơ thẳng dưới, cơ chéo dưới)làm liếc mắt và đảo mắt, và làm co đồng tử?","opts":["Thần kinh I","Thần kinh II","Thần kinh III","Thần kinh IV"],"ans":null},{"id":351,"part":6,"partName":"Phần 6: 12 Đôi Thần kinh sọ, Lỗ nền sọ & Đám rối TK","q":"Dây thần kinh nào có chức năng vận động cơ chéo trên của nhãn cầu, làm mắt liếc ra ngoài và xuống dưới khi mắc cỡ?","opts":["Thần kinh I","Thần kinh II","Thần kinh III","Thần kinh IV"],"ans":null},{"id":352,"part":6,"partName":"Phần 6: 12 Đôi Thần kinh sọ, Lỗ nền sọ & Đám rối TK","q":"Dây thần kinh nào có chức năng vận động cơ thẳng ngoài, làm mắt liếc ngoài?","opts":["Thần kinh III","Thần kinh IV","Thần kinh VI","Thần kinh VII"],"ans":null},{"id":353,"part":6,"partName":"Phần 6: 12 Đôi Thần kinh sọ, Lỗ nền sọ & Đám rối TK","q":": Dây thần kinh nào có chức năng cảm giác vị giác 2/3 trước lưỡi, vận động bài tiết tuyến lệ, tuyến nước bọt dưới hàm và dưới lưỡi?","opts":["Thần kinh VII","Thần kinh VII’","Thần kinh IX","Thần kinh X"],"ans":null},{"id":354,"part":6,"partName":"Phần 6: 12 Đôi Thần kinh sọ, Lỗ nền sọ & Đám rối TK","q":": Dây thần kinh nào có chức năng vận động các cơ bám da mặt, khi bị liệt, miệng sẽ méo về bên đối diện?","opts":["Thần kinh VII","Thần kinh VII’","Thần kinh IX","Thần kinh X"],"ans":null},{"id":355,"part":6,"partName":"Phần 6: 12 Đôi Thần kinh sọ, Lỗ nền sọ & Đám rối TK","q":"Dây thần kinh nào có chức năng cảm giác 1/3 sau lưỡi, khi bị liệt sẽ gây nuốt sặc, khi co thắt, làm tăng bài tiết tuyến nước bọt mang tai?","opts":["Thần kinh VIII","Thần kinh IX","Thần kinh X","Thần kinh XI"],"ans":null},{"id":356,"part":6,"partName":"Phần 6: 12 Đôi Thần kinh sọ, Lỗ nền sọ & Đám rối TK","q":"Dây thần kinh nào có chức năng giữ thăng bằng và dẫn truyền âm thanh từ bên ngoài lên não?","opts":["Thần kinh VIII","Thần kinh IX","Thần kinh X","Thần kinh XI"],"ans":null},{"id":357,"part":6,"partName":"Phần 6: 12 Đôi Thần kinh sọ, Lỗ nền sọ & Đám rối TK","q":"Dây thần kinh nào có chức năng cảm giác da trán, mắt và mũi ngoài?","opts":["Thần kinh V1","Thần kinh V2","Thần kinh V3","Thần kinh VI"],"ans":null},{"id":358,"part":6,"partName":"Phần 6: 12 Đôi Thần kinh sọ, Lỗ nền sọ & Đám rối TK","q":"Dây thần kinh nào có chức năng cảm giác da cánh mũi và hàm trên?","opts":["Thần kinh V1","Thần kinh V2","Thần kinh V3","Thần kinh VI"],"ans":null},{"id":359,"part":6,"partName":"Phần 6: 12 Đôi Thần kinh sọ, Lỗ nền sọ & Đám rối TK","q":"Dây thần kinh nào có chức năng cảm giác da hàm dưới và vận động nhóm cơ nhai?","opts":["Thần kinh V1","Thần kinh V2","Thần kinh V3","Thần kinh VI"],"ans":null},{"id":360,"part":6,"partName":"Phần 6: 12 Đôi Thần kinh sọ, Lỗ nền sọ & Đám rối TK","q":"Dây thần kinh nào có chức năng cảm giác đau và vận động cơ trơn các tạng ( tim, phổi, túi mật, dạ dày, ruột, niệu quản, bàng quang, tử cung)?","opts":["Thần kinh IX.","Thần kinh X","Thần kinh XI","Thần kinh XII."],"ans":null},{"id":361,"part":6,"partName":"Phần 6: 12 Đôi Thần kinh sọ, Lỗ nền sọ & Đám rối TK","q":"Dây thần kinh nào có chức năng vận động cơ thang và cơ ức đòn chũm?","opts":["Thần kinh IX.","Thần kinh X","Thần kinh XI","Thần kinh XII."],"ans":null},{"id":362,"part":6,"partName":"Phần 6: 12 Đôi Thần kinh sọ, Lỗ nền sọ & Đám rối TK","q":"Dây thần kinh nào có chức năng vận động các cơ lưỡi?","opts":["Thần kinh IX.","Thần kinh X","Thần kinh XI","Thần kinh XII."],"ans":null},{"id":363,"part":6,"partName":"Phần 6: 12 Đôi Thần kinh sọ, Lỗ nền sọ & Đám rối TK","q":"Nằm trong bao cảnh có tĩnh mạch cảnh trong, động mạch cảnh chung và thần kinh nào?","opts":["Thần kinh IX.","TK X","TK XI","TK XII."],"ans":null},{"id":364,"part":6,"partName":"Phần 6: 12 Đôi Thần kinh sọ, Lỗ nền sọ & Đám rối TK","q":"Đám rối thần kinh nào sau đây chi phối cảm giác và vận động cho chi dưới?","opts":["Đám rối TK cổ","Đám rối TK cánh tay","Đám rối TK thắt lưng-cùng","Đám rối tạng."],"ans":null},{"id":365,"part":6,"partName":"Phần 6: 12 Đôi Thần kinh sọ, Lỗ nền sọ & Đám rối TK","q":"Dây TK quặt ngược thanh quản nằm ở vị trí nào của bao cảnh?","opts":["Trước","Sau.","Trong","Ngoài"],"ans":null},{"id":366,"part":6,"partName":"Phần 6: 12 Đôi Thần kinh sọ, Lỗ nền sọ & Đám rối TK","q":"Thân giao cảm cổ nằm ở vị trí nào của bao cảnh?","opts":["Trước","Sau.","Trong","Ngoài"],"ans":null},{"id":367,"part":6,"partName":"Phần 6: 12 Đôi Thần kinh sọ, Lỗ nền sọ & Đám rối TK","q":"Đám rối thần kinh cánh tay được thành lập từ thần kinh gai sống nào?","opts":["Cổ 3 đến Cổ 8","Cổ 4 đến Cổ 8","Cổ 4 đến ngực 1","Cổ 5 đến ngực 2"],"ans":null},{"id":368,"part":7,"partName":"Phần 7: Tuyến giáp & Tuyến cận giáp","q":"Tuyến nột tiết nào nằm ở mặt sau tuyến giáp, nếu bị cắt sẽ làm hạ calci huyết?","opts":["Tuyến tùng.","Tuyến yên.","Tuyến giáp.","Tuyến cận giáp."],"ans":null},{"id":369,"part":7,"partName":"Phần 7: Tuyến giáp & Tuyến cận giáp","q":"Tuyến nột tiết nào lớn nhất trong các tuyến nội tiết?","opts":["Tuyến tụy.","Tuyến yên.","Tuyến giáp.","Tuyến cận giáp."],"ans":null},{"id":370,"part":8,"partName":"Phần 8: Cơ quan cảm giác (Mắt & Tai)","q":"Cơ thẳng trên, thẳng dưới, thẳng trong, cơ chéo dưới, do dây thần kinh nào vận động?","opts":["Thần kinh II","Thần kinh III","Thần kinh IV","Thần kinh VI"],"ans":null},{"id":371,"part":8,"partName":"Phần 8: Cơ quan cảm giác (Mắt & Tai)","q":"Cơ thẳng ngoài do dây thần kinh nào vận động?","opts":["Thần kinh II","Thần kinh III","Thần kinh IV","Thần kinh VI"],"ans":null},{"id":372,"part":8,"partName":"Phần 8: Cơ quan cảm giác (Mắt & Tai)","q":"Cơ chéo trên do dây thần kinh nào vận động?","opts":["Thần kinh II","Thần kinh III","Thần kinh IV","Thần kinh VI"],"ans":null},{"id":373,"part":8,"partName":"Phần 8: Cơ quan cảm giác (Mắt & Tai)","q":"Cơ chéo dưới do dây thần kinh nào vận động?","opts":["Thần kinh II","Thần kinh III","Thần kinh IV","Thần kinh VI"],"ans":null},{"id":374,"part":8,"partName":"Phần 8: Cơ quan cảm giác (Mắt & Tai)","q":"Cơ nâng mi trên do dây thần kinh nào vận động?","opts":["Thần kinh II","Thần kinh III","Thần kinh IV","Thần kinh VI"],"ans":null},{"id":375,"part":8,"partName":"Phần 8: Cơ quan cảm giác (Mắt & Tai)","q":"Thành trên hốc mắt là xương gì?","opts":["Xương trán","Xương gò má","Xương mũi, xương lệ, xương sàng","Xương hàm trên"],"ans":null},{"id":376,"part":8,"partName":"Phần 8: Cơ quan cảm giác (Mắt & Tai)","q":"Thành dưới hốc mắt là xương gì?","opts":["Xương trán","Xương gò má","Xương mũi, xương lệ, xương sàng","Xương hàm trên"],"ans":null},{"id":377,"part":8,"partName":"Phần 8: Cơ quan cảm giác (Mắt & Tai)","q":"Thành trong hốc mắt là xương gì?","opts":["Xương trán","Xương gò má","Xương mũi, xương lệ, xương sàng","Xương hàm trên"],"ans":null},{"id":378,"part":8,"partName":"Phần 8: Cơ quan cảm giác (Mắt & Tai)","q":"Thành ngoài hốc mắt là xương gì?","opts":["Xương trán","Xương gò má","Xương mũi, xương lệ, xương sàng","Xương hàm trên"],"ans":null},{"id":379,"part":8,"partName":"Phần 8: Cơ quan cảm giác (Mắt & Tai)","q":"Phần nào ở lớp võng mạc mắt tập trung rất nhiều tế bào thần kinh thị giác?","opts":["Đĩa thần kinh thị giác","Bó mạch trung tâm võng mạc","Điểm mù","Điểm vàng"],"ans":null},{"id":380,"part":8,"partName":"Phần 8: Cơ quan cảm giác (Mắt & Tai)","q":"Phần nào ở lớp võng mạc mắt không có tế bào thần kinh thị giác?","opts":["Đĩa thần kinh thị giác","Bó mạch trung tâm võng mạc","Điểm mù","Điểm vàng"],"ans":null},{"id":381,"part":8,"partName":"Phần 8: Cơ quan cảm giác (Mắt & Tai)","q":"Phần nào ở lớp võng mạc mắt tập trung nhiều sợi tế bào thần kinh thị giác?","opts":["Đĩa thần kinh thị giác","Bó mạch trung tâm võng mạc","Điểm mù.","Điểm vàng"],"ans":null},{"id":382,"part":8,"partName":"Phần 8: Cơ quan cảm giác (Mắt & Tai)","q":"Trục thị giác đi từ trung tâm giác mạc đến điểm nào ở võng mạc cực sau nhãn cầu?","opts":["Đĩa thần kinh thị giác","Bó mạch trung tâm võng mạc","Điểm mù","Điểm vàng"],"ans":null},{"id":383,"part":8,"partName":"Phần 8: Cơ quan cảm giác (Mắt & Tai)","q":"Trục nhãn cầu đi từ trung tâm giác mạc đến điểm nào ở cực sau nhãn cầu?","opts":["Đĩa thần kinh thị giác","Bó mạch trung tâm võng mạc","Điểm mù","Điểm vàng"],"ans":null},{"id":384,"part":8,"partName":"Phần 8: Cơ quan cảm giác (Mắt & Tai)","q":"Thủy dịch được bài tiết từ phần nào của nhãn cầu?","opts":["Mống mắt","Thể mi","Mỏm mi","Thấu kính"],"ans":null},{"id":385,"part":8,"partName":"Phần 8: Cơ quan cảm giác (Mắt & Tai)","q":"Thấu kính được điều tiết từ phần nào của nhãn cầu?","opts":["Mống mắt","Thể mi","Mỏm mi","Cơ thể mi"],"ans":null},{"id":386,"part":8,"partName":"Phần 8: Cơ quan cảm giác (Mắt & Tai)","q":"Thủy dịch từ hậu phòng chảy ra tiền phòng qua lỗ nào của mống mắt?","opts":["Góc tiền phòng","Ống Schlem","Lỗ đồng tử","Mỏm mi"],"ans":null},{"id":387,"part":8,"partName":"Phần 8: Cơ quan cảm giác (Mắt & Tai)","q":"Thủy dịch từ hậu phòng chảy ra tiền phòng, qua nơi nào của mống mắt và giác mạc theo tĩnh mạch về tim?","opts":["Góc tiền phòng","Thể mi","Lỗ đồng tử","Mỏm mi"],"ans":null},{"id":388,"part":8,"partName":"Phần 8: Cơ quan cảm giác (Mắt & Tai)","q":"Là 1 trong 4 thành phần trong suốt của nhãn cầu, trong suốt, sệt như lòng trắng trứng, có vai trò làm căng nhãn cầu?","opts":["Giác mạc","Thủy dịch","Thấu kính","Thể thủy tinh"],"ans":null},{"id":389,"part":8,"partName":"Phần 8: Cơ quan cảm giác (Mắt & Tai)","q":"Là 1 trong 4 thành phần trong suốt của nhãn cầu, trong suốt, có vai trò điều tiết để nhìn rõ ảnh của vật?","opts":["Giác mạc","Thủy dịch","Thấu kính","Thể thủy tinh"],"ans":null},{"id":390,"part":8,"partName":"Phần 8: Cơ quan cảm giác (Mắt & Tai)","q":"Phần nào của tai ngoài thu nhận âm thanh từ mọi phía?","opts":["Loa tai","Xoắn tai","Gờ luân","Gờ đối luân"],"ans":null},{"id":391,"part":8,"partName":"Phần 8: Cơ quan cảm giác (Mắt & Tai)","q":"Phần nào của tai ngoài có hình cong chữ S, dẫn âm thanh từ ngoài đến màng nhĩ?","opts":["Xoắn tai","Hố thuyền","Hố tam giác","Ống tai ngoài"],"ans":null},{"id":392,"part":8,"partName":"Phần 8: Cơ quan cảm giác (Mắt & Tai)","q":"Thành nào của hòm nhĩ tiếp xúc với não?","opts":["Thành trên","Thành dưới","Thành trước","Thành sau"],"ans":null},{"id":393,"part":8,"partName":"Phần 8: Cơ quan cảm giác (Mắt & Tai)","q":"Thành nào của hòm nhĩ tiếp xúc với động mạch cảnh trong và vòi tai?","opts":["Thành trên","Thành dưới","Thành trước","Thành sau"],"ans":null},{"id":394,"part":8,"partName":"Phần 8: Cơ quan cảm giác (Mắt & Tai)","q":"Thành nào của hòm nhĩ tiếp xúc với tĩnh mạch cảnh trong?","opts":["Thành trên","Thành dưới","Thành trước","Thành sau"],"ans":null},{"id":395,"part":8,"partName":"Phần 8: Cơ quan cảm giác (Mắt & Tai)","q":"Thành nào của hòm nhĩ tiếp xúc với xoang chũm?","opts":["Thành trên","Thành dưới","Thành trước","Thành sau"],"ans":null},{"id":396,"part":8,"partName":"Phần 8: Cơ quan cảm giác (Mắt & Tai)","q":"Thành nào của hòm nhĩ tiếp xúc với màng nhĩ?","opts":["Thành trên","Thành dưới","Thành trong","Thành ngoài"],"ans":null},{"id":397,"part":8,"partName":"Phần 8: Cơ quan cảm giác (Mắt & Tai)","q":"Thành nào của hòm nhĩ tiếp xúc với mê đạo?","opts":["Thành trên","Thành dưới","Thành trong","Thành ngoài"],"ans":null}];
+const STORAGE_KEY = "gp1_active_recall_v1";
+const LETTERS = ["A", "B", "C", "D"];
+const OSPE_REGIONS = ["Tất cả", "Chi trên", "Chi dưới", "Tổng hợp TK"];
+const MCQ_MODES = [
+  { id: "answered", label: "Có đáp án (187)" },
+  { id: "practice", label: "Tự luyện (210)" },
+  { id: "all", label: "Tất cả (397)" }
+];
+
+function loadState() {
+  const fallback = {
+    ospeFlags: [],
+    mcqFlags: [],
+    mcqAnswers: {},
+    ui: { tab: "ospe", ospeRegion: "Tất cả", mcqMode: "answered", mcqPart: "all" }
+  };
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    return {
+      ospeFlags: Array.isArray(parsed.ospeFlags) ? parsed.ospeFlags : [],
+      mcqFlags: Array.isArray(parsed.mcqFlags) ? parsed.mcqFlags : [],
+      mcqAnswers: parsed.mcqAnswers && typeof parsed.mcqAnswers === "object" ? parsed.mcqAnswers : {},
+      ui: Object.assign(fallback.ui, parsed.ui || {})
+    };
+  } catch (e) {
+    return fallback;
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      ospeFlags: Array.from(ospeFlags),
+      mcqFlags: Array.from(mcqFlags),
+      mcqAnswers: state.mcqAnswers,
+      ui: state.ui
+    }));
+  } catch (e) {
+    // Ignore storage quota or private mode failures
+  }
+}
+
+const state = loadState();
+const ospeFlags = new Set(state.ospeFlags);
+const mcqFlags = new Set(state.mcqFlags);
+
+let ospeOnlyFlagged = false;
+let ospeDeck = [];
+let ospeIdx = 0;
+let ospeFlipped = false;
+let ospeShuffled = false;
+
+let mcqOnlyFlagged = false;
+let mcqDeck = [];
+let mcqIdx = 0;
+let mcqShuffled = false;
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function formatMd(str) {
+  return escapeHtml(str)
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*([^*]+)\*/g, "<em>$1</em>");
+}
+
+function shuffleArray(arr) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = copy[i];
+    copy[i] = copy[j];
+    copy[j] = tmp;
+  }
+  return copy;
+}
+
+function switchTab(tab) {
+  state.ui.tab = tab;
+  saveState();
+  const isOspe = tab === "ospe";
+  document.getElementById("tab-ospe").classList.toggle("active", isOspe);
+  document.getElementById("tab-ospe").setAttribute("aria-selected", String(isOspe));
+  document.getElementById("tab-mcq").classList.toggle("active", !isOspe);
+  document.getElementById("tab-mcq").setAttribute("aria-selected", String(!isOspe));
+  document.getElementById("view-ospe").classList.toggle("hidden", !isOspe);
+  document.getElementById("view-mcq").classList.toggle("hidden", isOspe);
+}
+
+/* ---------- OSPE ---------- */
+function buildOspeDeck(keepShuffle) {
+  let list = OSPE_DATA.filter(item => {
+    if (state.ui.ospeRegion !== "Tất cả" && item.region !== state.ui.ospeRegion) return false;
+    if (ospeOnlyFlagged && !ospeFlags.has(item.id)) return false;
+    return true;
+  });
+  ospeShuffled = Boolean(keepShuffle && list.length > 1);
+  if (ospeShuffled) list = shuffleArray(list);
+  ospeDeck = list;
+  ospeIdx = 0;
+  ospeFlipped = false;
+  renderOspe();
+}
+
+function renderOspeRegions() {
+  const wrap = document.getElementById("ospe-regions");
+  wrap.innerHTML = OSPE_REGIONS.map(r => {
+    const count = r === "Tất cả" ? OSPE_DATA.length : OSPE_DATA.filter(x => x.region === r).length;
+    const active = state.ui.ospeRegion === r ? " active" : "";
+    return `<button type="button" class="pill${active}" data-region="${escapeHtml(r)}">${escapeHtml(r)} (${count})</button>`;
+  }).join("");
+  wrap.querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.ui.ospeRegion = btn.dataset.region;
+      saveState();
+      buildOspeDeck(false);
+    });
+  });
+}
+
+function renderOspe() {
+  renderOspeRegions();
+  const flagFilterBtn = document.getElementById("ospe-filter-flag");
+  flagFilterBtn.textContent = `Cần xem lại (${ospeFlags.size})`;
+  flagFilterBtn.classList.toggle("active", ospeOnlyFlagged);
+  document.getElementById("ospe-unshuffle").classList.toggle("hidden", !ospeShuffled);
+
+  const stage = document.getElementById("ospe-stage");
+  const total = ospeDeck.length;
+  const posEl = document.getElementById("ospe-pos");
+  const statusEl = document.getElementById("ospe-status");
+  const progEl = document.getElementById("ospe-progress");
+  const prevBtn = document.getElementById("ospe-prev");
+  const nextBtn = document.getElementById("ospe-next");
+  const flagBtn = document.getElementById("ospe-flag");
+  const flipBtn = document.getElementById("ospe-flip-btn");
+
+  if (!total) {
+    posEl.textContent = "0 / 0";
+    statusEl.textContent = ospeOnlyFlagged ? "Không có thẻ nào đang đánh dấu cần xem lại." : "";
+    progEl.style.width = "0%";
+    stage.innerHTML = `<div class="card empty">${ospeOnlyFlagged ? "Chưa có câu OSPE nào được đánh dấu \"Cần xem lại\"." : "Không có câu hỏi phù hợp bộ lọc."}</div>`;
+    prevBtn.disabled = true;
+    nextBtn.disabled = true;
+    flagBtn.disabled = true;
+    flagBtn.classList.remove("active");
+    flipBtn.disabled = true;
+    return;
+  }
+
+  const item = ospeDeck[ospeIdx];
+  const flagged = ospeFlags.has(item.id);
+  posEl.textContent = `Thẻ ${ospeIdx + 1} / ${total}`;
+  statusEl.innerHTML = ospeShuffled ? `<span class="stat-accent">Đã xáo trộn</span>` : "";
+  progEl.style.width = `${((ospeIdx + 1) / total) * 100}%`;
+
+  const ansHtml = item.a.length > 1
+    ? `<ul class="answer-list">${item.a.map(line => `<li>${formatMd(line)}</li>`).join("")}</ul>`
+    : `<p class="answer-single">${formatMd(item.a[0])}</p>`;
+
+  stage.innerHTML = `
+    <div class="card flashcard" id="ospe-card" role="button" tabindex="0" aria-label="Bấm để lật xem đáp án">
+      <div class="card-meta">
+        <div class="badges">
+          <span class="badge badge-accent">OSPE #${item.id}</span>
+          <span class="badge">${escapeHtml(item.region)}</span>
+          ${flagged ? `<span class="badge badge-amber">Cần xem lại</span>` : ""}
+        </div>
+      </div>
+      <p class="question">${formatMd(item.q)}</p>
+      ${ospeFlipped
+        ? `<div class="answer-box"><div class="answer-label">Đáp án & Lưu ý</div>${ansHtml}</div>`
+        : `<div class="flip-hint">Bấm vào thẻ để lật xem đáp án →</div>`
+      }
+    </div>
+  `;
+
+  const cardEl = document.getElementById("ospe-card");
+  cardEl.addEventListener("click", toggleOspeFlip);
+  cardEl.addEventListener("keydown", e => {
+    if (e.key === " " || e.key === "Enter") {
+      e.preventDefault();
+      toggleOspeFlip();
+    }
+  });
+
+  prevBtn.disabled = ospeIdx === 0;
+  nextBtn.disabled = ospeIdx >= total - 1;
+  flagBtn.disabled = false;
+  flagBtn.classList.toggle("active", flagged);
+  flagBtn.textContent = flagged ? "★ Đã đánh dấu xem lại" : "Chưa thuộc / Cần xem lại";
+  flipBtn.disabled = false;
+  flipBtn.textContent = ospeFlipped ? "Ẩn đáp án" : "Lật xem đáp án";
+}
+
+function toggleOspeFlip() {
+  if (!ospeDeck.length) return;
+  ospeFlipped = !ospeFlipped;
+  renderOspe();
+}
+
+function toggleOspeFlag() {
+  if (!ospeDeck.length) return;
+  const id = ospeDeck[ospeIdx].id;
+  if (ospeFlags.has(id)) ospeFlags.delete(id);
+  else ospeFlags.add(id);
+  saveState();
+  if (ospeOnlyFlagged && !ospeFlags.has(id)) {
+    ospeDeck.splice(ospeIdx, 1);
+    if (ospeIdx >= ospeDeck.length) ospeIdx = Math.max(0, ospeDeck.length - 1);
+    ospeFlipped = false;
+  }
+  renderOspe();
+}
+
+/* ---------- MCQ ---------- */
+function mcqMatchesMode(item) {
+  if (state.ui.mcqMode === "answered") return item.ans !== null;
+  if (state.ui.mcqMode === "practice") return item.ans === null;
+  return true;
+}
+
+function renderMcqModes() {
+  const wrap = document.getElementById("mcq-modes");
+  wrap.innerHTML = MCQ_MODES.map(m => {
+    const active = state.ui.mcqMode === m.id ? " active" : "";
+    return `<button type="button" class="pill${active}" data-mode="${m.id}">${escapeHtml(m.label)}</button>`;
+  }).join("");
+  wrap.querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.ui.mcqMode = btn.dataset.mode;
+      state.ui.mcqPart = "all";
+      saveState();
+      buildMcqDeck(false);
+    });
+  });
+}
+
+function renderMcqParts() {
+  const select = document.getElementById("mcq-part");
+  const partMap = new Map();
+  for (const item of MCQ_DATA) {
+    if (!mcqMatchesMode(item)) continue;
+    if (!partMap.has(item.part)) partMap.set(item.part, { name: item.partName, count: 0 });
+    partMap.get(item.part).count++;
+  }
+  const totalInMode = Array.from(partMap.values()).reduce((s, x) => s + x.count, 0);
+  if (state.ui.mcqPart !== "all" && !partMap.has(Number(state.ui.mcqPart))) {
+    state.ui.mcqPart = "all";
+    saveState();
+  }
+  let html = `<option value="all">Tất cả chuyên đề (${totalInMode} câu)</option>`;
+  Array.from(partMap.entries())
+    .sort((a, b) => a[0] - b[0])
+    .forEach(([pid, info]) => {
+      const sel = String(pid) === String(state.ui.mcqPart) ? " selected" : "";
+      html += `<option value="${pid}"${sel}>${escapeHtml(info.name)} (${info.count})</option>`;
+    });
+  select.innerHTML = html;
+}
+
+function buildMcqDeck(keepShuffle) {
+  renderMcqParts();
+  let list = MCQ_DATA.filter(item => {
+    if (!mcqMatchesMode(item)) return false;
+    if (state.ui.mcqPart !== "all" && item.part !== Number(state.ui.mcqPart)) return false;
+    if (mcqOnlyFlagged && !mcqFlags.has(item.id)) return false;
+    return true;
+  });
+  mcqShuffled = Boolean(keepShuffle && list.length > 1);
+  if (mcqShuffled) list = shuffleArray(list);
+  mcqDeck = list;
+  mcqIdx = 0;
+  renderMcq();
+}
+
+function renderMcqScore() {
+  let correct = 0;
+  let wrong = 0;
+  let practiceDone = 0;
+  for (const item of mcqDeck) {
+    const picked = state.mcqAnswers[item.id];
+    if (!picked) continue;
+    if (item.ans !== null) {
+      if (picked === item.ans) correct++;
+      else wrong++;
+    } else {
+      practiceDone++;
+    }
+  }
+  const graded = correct + wrong;
+  const parts = [];
+  if (state.ui.mcqMode !== "practice") {
+    const acc = graded ? Math.round((correct / graded) * 100) : 0;
+    parts.push(`<span class="stat-ok">Đúng: ${correct}</span>`);
+    parts.push(`<span class="stat-bad">Sai: ${wrong}</span>`);
+    parts.push(`<span>${acc}%</span>`);
+  }
+  if (state.ui.mcqMode !== "answered") {
+    parts.push(`<span class="stat-accent">Đã chọn tự luyện: ${practiceDone}</span>`);
+  }
+  if (mcqShuffled) {
+    parts.push(`<span class="stat-accent">Xáo trộn</span>`);
+  }
+  document.getElementById("mcq-score").innerHTML = parts.join("");
+}
+
+function renderMcq() {
+  renderMcqModes();
+  const flagFilterBtn = document.getElementById("mcq-filter-flag");
+  flagFilterBtn.textContent = `Cần xem lại (${mcqFlags.size})`;
+  flagFilterBtn.classList.toggle("active", mcqOnlyFlagged);
+  document.getElementById("mcq-unshuffle").classList.toggle("hidden", !mcqShuffled);
+
+  renderMcqScore();
+
+  const stage = document.getElementById("mcq-stage");
+  const total = mcqDeck.length;
+  const posEl = document.getElementById("mcq-pos");
+  const progEl = document.getElementById("mcq-progress");
+  const prevBtn = document.getElementById("mcq-prev");
+  const nextBtn = document.getElementById("mcq-next");
+  const flagBtn = document.getElementById("mcq-flag");
+  const jumpEl = document.getElementById("mcq-jump");
+
+  if (!total) {
+    posEl.textContent = "0 / 0";
+    progEl.style.width = "0%";
+    stage.innerHTML = `<div class="card empty">${mcqOnlyFlagged ? "Chưa có câu MCQ nào được đánh dấu \"Cần xem lại\" trong bộ lọc này." : "Không có câu hỏi phù hợp bộ lọc."}</div>`;
+    prevBtn.disabled = true;
+    nextBtn.disabled = true;
+    flagBtn.disabled = true;
+    flagBtn.classList.remove("active");
+    jumpEl.disabled = true;
+    jumpEl.value = "";
+    return;
+  }
+
+  const item = mcqDeck[mcqIdx];
+  const isPractice = item.ans === null;
+  const picked = state.mcqAnswers[item.id] || null;
+  const locked = !isPractice && picked !== null;
+  const flagged = mcqFlags.has(item.id);
+
+  posEl.textContent = `Câu ${mcqIdx + 1} / ${total}`;
+  progEl.style.width = `${((mcqIdx + 1) / total) * 100}%`;
+  jumpEl.disabled = false;
+  jumpEl.max = String(total);
+  jumpEl.value = String(mcqIdx + 1);
+
+  const optsHtml = item.opts.map((text, idx) => {
+    const letter = LETTERS[idx];
+    let cls = "opt";
+    if (!isPractice && picked !== null) {
+      if (letter === item.ans) cls += " correct";
+      else if (letter === picked) cls += " wrong";
+    } else if (isPractice && picked === letter) {
+      cls += " selected";
+    }
+    return `<button type="button" class="${cls}" data-letter="${letter}" ${locked ? "disabled" : ""}>
+      <span class="opt-key">${letter}</span>
+      <span>${formatMd(text)}</span>
+    </button>`;
+  }).join("");
+
+  let feedbackHtml = "";
+  if (!isPractice && picked !== null) {
+    const ok = picked === item.ans;
+    feedbackHtml = `<div class="feedback ${ok ? "ok" : "bad"}">
+      <div>${ok ? "Chính xác!" : `Chưa đúng — đáp án đúng là <strong>${item.ans}</strong>.`}</div>
+      ${item.note ? `<div class="feedback-note">${escapeHtml(item.note)}</div>` : ""}
+    </div>`;
+  } else if (isPractice && picked !== null) {
+    feedbackHtml = `<div class="feedback info">Đã ghi nhận lựa chọn tự luyện: <strong>${picked}</strong> (câu này ẩn đáp án để tự luyện — có thể bấm đổi đáp án).</div>`;
+  }
+
+  stage.innerHTML = `
+    <div class="card">
+      <div class="card-meta">
+        <div class="badges">
+          <span class="badge badge-accent">MCQ #${item.id}</span>
+          <span class="badge">${escapeHtml(item.partName)}</span>
+          ${isPractice ? `<span class="badge badge-practice">Tự luyện (ẩn đáp án)</span>` : ""}
+          ${flagged ? `<span class="badge badge-amber">Cần xem lại</span>` : ""}
+        </div>
+      </div>
+      <p class="question">${formatMd(item.q)}</p>
+      <div class="options">${optsHtml}</div>
+      ${feedbackHtml}
+    </div>
+  `;
+
+  if (!locked) {
+    stage.querySelectorAll(".opt").forEach(btn => {
+      btn.addEventListener("click", () => chooseMcq(btn.dataset.letter));
+    });
+  }
+
+  prevBtn.disabled = mcqIdx === 0;
+  nextBtn.disabled = mcqIdx >= total - 1;
+  flagBtn.disabled = false;
+  flagBtn.classList.toggle("active", flagged);
+  flagBtn.textContent = flagged ? "★ Đã đánh dấu xem lại" : "Chưa thuộc / Cần xem lại";
+}
+
+function chooseMcq(letter) {
+  if (!mcqDeck.length) return;
+  const item = mcqDeck[mcqIdx];
+  if (item.ans !== null && state.mcqAnswers[item.id]) return;
+  state.mcqAnswers[item.id] = letter;
+  saveState();
+  renderMcq();
+}
+
+function toggleMcqFlag() {
+  if (!mcqDeck.length) return;
+  const id = mcqDeck[mcqIdx].id;
+  if (mcqFlags.has(id)) mcqFlags.delete(id);
+  else mcqFlags.add(id);
+  saveState();
+  if (mcqOnlyFlagged && !mcqFlags.has(id)) {
+    mcqDeck.splice(mcqIdx, 1);
+    if (mcqIdx >= mcqDeck.length) mcqIdx = Math.max(0, mcqDeck.length - 1);
+  }
+  renderMcq();
+}
+
+/* ---------- Events ---------- */
+document.getElementById("tab-ospe").addEventListener("click", () => switchTab("ospe"));
+document.getElementById("tab-mcq").addEventListener("click", () => switchTab("mcq"));
+
+document.getElementById("ospe-filter-flag").addEventListener("click", () => {
+  ospeOnlyFlagged = !ospeOnlyFlagged;
+  buildOspeDeck(ospeShuffled);
+});
+document.getElementById("ospe-shuffle").addEventListener("click", () => buildOspeDeck(true));
+document.getElementById("ospe-unshuffle").addEventListener("click", () => buildOspeDeck(false));
+document.getElementById("ospe-prev").addEventListener("click", () => {
+  if (ospeIdx > 0) { ospeIdx--; ospeFlipped = false; renderOspe(); }
+});
+document.getElementById("ospe-next").addEventListener("click", () => {
+  if (ospeIdx < ospeDeck.length - 1) { ospeIdx++; ospeFlipped = false; renderOspe(); }
+});
+document.getElementById("ospe-flag").addEventListener("click", toggleOspeFlag);
+document.getElementById("ospe-flip-btn").addEventListener("click", toggleOspeFlip);
+
+document.getElementById("mcq-part").addEventListener("change", e => {
+  state.ui.mcqPart = e.target.value;
+  saveState();
+  buildMcqDeck(false);
+});
+document.getElementById("mcq-filter-flag").addEventListener("click", () => {
+  mcqOnlyFlagged = !mcqOnlyFlagged;
+  buildMcqDeck(mcqShuffled);
+});
+document.getElementById("mcq-shuffle").addEventListener("click", () => buildMcqDeck(true));
+document.getElementById("mcq-unshuffle").addEventListener("click", () => buildMcqDeck(false));
+document.getElementById("mcq-prev").addEventListener("click", () => {
+  if (mcqIdx > 0) { mcqIdx--; renderMcq(); }
+});
+document.getElementById("mcq-next").addEventListener("click", () => {
+  if (mcqIdx < mcqDeck.length - 1) { mcqIdx++; renderMcq(); }
+});
+document.getElementById("mcq-flag").addEventListener("click", toggleMcqFlag);
+document.getElementById("mcq-jump").addEventListener("change", e => {
+  const n = Number(e.target.value);
+  if (!Number.isFinite(n) || !mcqDeck.length) return;
+  mcqIdx = Math.max(0, Math.min(mcqDeck.length - 1, Math.floor(n) - 1));
+  renderMcq();
+});
+
+document.getElementById("mcq-reset-ans").addEventListener("click", () => {
+  if (!Object.keys(state.mcqAnswers).length) return;
+  if (!confirm("Xóa toàn bộ đáp án MCQ đã chọn? (Giữ nguyên danh sách Cần xem lại)")) return;
+  state.mcqAnswers = {};
+  saveState();
+  renderMcq();
+});
+
+document.getElementById("btn-reset-all").addEventListener("click", () => {
+  if (!confirm("Xóa toàn bộ tiến độ làm bài và danh sách Cần xem lại trên trình duyệt này?")) return;
+  ospeFlags.clear();
+  mcqFlags.clear();
+  state.mcqAnswers = {};
+  ospeOnlyFlagged = false;
+  mcqOnlyFlagged = false;
+  saveState();
+  buildOspeDeck(false);
+  buildMcqDeck(false);
+});
+
+document.addEventListener("keydown", e => {
+  const tag = e.target && e.target.tagName;
+  if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+
+  if (state.ui.tab === "ospe") {
+    if (e.key === "ArrowLeft" && ospeIdx > 0) {
+      ospeIdx--; ospeFlipped = false; renderOspe();
+    } else if (e.key === "ArrowRight" && ospeIdx < ospeDeck.length - 1) {
+      ospeIdx++; ospeFlipped = false; renderOspe();
+    } else if ((e.key === " " || e.key === "Enter") && tag !== "BUTTON" && !e.target.classList?.contains("flashcard")) {
+      e.preventDefault();
+      toggleOspeFlip();
+    } else if (e.key.toLowerCase() === "f") {
+      toggleOspeFlag();
+    }
+  } else {
+    if (e.key === "ArrowLeft" && mcqIdx > 0) {
+      mcqIdx--; renderMcq();
+    } else if (e.key === "ArrowRight" && mcqIdx < mcqDeck.length - 1) {
+      mcqIdx++; renderMcq();
+    } else if (e.key.toLowerCase() === "f") {
+      toggleMcqFlag();
+    } else {
+      const k = e.key.toUpperCase();
+      const idx = "ABCD".indexOf(k);
+      const nidx = "1234".indexOf(k);
+      if (idx !== -1) chooseMcq(LETTERS[idx]);
+      else if (nidx !== -1) chooseMcq(LETTERS[nidx]);
+    }
+  }
+});
+
+/* ---------- Init ---------- */
+if (!OSPE_REGIONS.includes(state.ui.ospeRegion)) state.ui.ospeRegion = "Tất cả";
+if (!MCQ_MODES.some(m => m.id === state.ui.mcqMode)) state.ui.mcqMode = "answered";
+switchTab(state.ui.tab === "mcq" ? "mcq" : "ospe");
+buildOspeDeck(false);
+buildMcqDeck(false);
+</script>
+</body>
+</html>
