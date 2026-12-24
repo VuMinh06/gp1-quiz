@@ -677,7 +677,7 @@
     </div>
     <div id="fdi-stage"></div>
     <div class="fdi-actions">
-      <span class="kbd-hint" style="font-size:0.8rem;color:var(--muted);">Phím tắt: A/B/C/D chọn số · →/Enter câu tiếp</span>
+      <span class="kbd-hint" style="font-size:0.8rem;color:var(--muted);">Phím tắt: A/B/C/D chọn đáp án · →/Enter câu tiếp</span>
       <button type="button" class="btn btn-accent" id="fdi-next">Câu tiếp →</button>
     </div>
   </section>
@@ -1141,7 +1141,8 @@ function toggleMcqFlag() {
 /* ---------- FDI Tooth Numbering ---------- */
 const FDI_MODES = [
   { id: "locate", label: "Đọc số → Bấm vị trí" },
-  { id: "identify", label: "Nhìn vị trí → Chọn số" }
+  { id: "identify", label: "Nhìn vị trí → Chọn số" },
+  { id: "name", label: "Nhìn vị trí → Chọn tên đầy đủ" }
 ];
 const FDI_FILTERS = [
   { id: "all", label: "Tất cả (52)" },
@@ -1149,31 +1150,31 @@ const FDI_FILTERS = [
   { id: "prim", label: "Răng sữa (5–8)" }
 ];
 const FDI_QUADS = {
-  1: { arch: "upper", side: "right", dent: "perm", quadLabel: "hàm trên phải", max: 8, mirror: 2, opp: 4, diag: 3 },
-  2: { arch: "upper", side: "left",  dent: "perm", quadLabel: "hàm trên trái", max: 8, mirror: 1, opp: 3, diag: 4 },
-  3: { arch: "lower", side: "left",  dent: "perm", quadLabel: "hàm dưới trái", max: 8, mirror: 4, opp: 2, diag: 1 },
-  4: { arch: "lower", side: "right", dent: "perm", quadLabel: "hàm dưới phải", max: 8, mirror: 3, opp: 1, diag: 2 },
-  5: { arch: "upper", side: "right", dent: "prim", quadLabel: "hàm trên phải", max: 5, mirror: 6, opp: 8, diag: 7 },
-  6: { arch: "upper", side: "left",  dent: "prim", quadLabel: "hàm trên trái", max: 5, mirror: 5, opp: 7, diag: 8 },
-  7: { arch: "lower", side: "left",  dent: "prim", quadLabel: "hàm dưới trái", max: 5, mirror: 8, opp: 6, diag: 5 },
-  8: { arch: "lower", side: "right", dent: "prim", quadLabel: "hàm dưới phải", max: 5, mirror: 7, opp: 5, diag: 6 }
+  1: { arch: "upper", side: "right", dent: "perm", quadLabel: "hàm trên phải", max: 8, mirror: 2, opp: 4, diag: 3, crossDent: 5 },
+  2: { arch: "upper", side: "left",  dent: "perm", quadLabel: "hàm trên trái", max: 8, mirror: 1, opp: 3, diag: 4, crossDent: 6 },
+  3: { arch: "lower", side: "left",  dent: "perm", quadLabel: "hàm dưới trái", max: 8, mirror: 4, opp: 2, diag: 1, crossDent: 7 },
+  4: { arch: "lower", side: "right", dent: "perm", quadLabel: "hàm dưới phải", max: 8, mirror: 3, opp: 1, diag: 2, crossDent: 8 },
+  5: { arch: "upper", side: "right", dent: "prim", quadLabel: "hàm trên phải", max: 5, mirror: 6, opp: 8, diag: 7, crossDent: 1 },
+  6: { arch: "upper", side: "left",  dent: "prim", quadLabel: "hàm trên trái", max: 5, mirror: 5, opp: 7, diag: 8, crossDent: 2 },
+  7: { arch: "lower", side: "left",  dent: "prim", quadLabel: "hàm dưới trái", max: 5, mirror: 8, opp: 6, diag: 5, crossDent: 3 },
+  8: { arch: "lower", side: "right", dent: "prim", quadLabel: "hàm dưới phải", max: 5, mirror: 7, opp: 5, diag: 6, crossDent: 4 }
 };
 const FDI_PERM_NAMES = [
   "",
   "Răng cửa giữa",
   "Răng cửa bên",
   "Răng nanh",
-  "Răng tiền cối thứ nhất",
-  "Răng tiền cối thứ hai",
+  "Răng tiền cối (cối nhỏ) thứ nhất",
+  "Răng tiền cối (cối nhỏ) thứ hai",
   "Răng cối lớn thứ nhất",
   "Răng cối lớn thứ hai",
   "Răng cối lớn thứ ba (răng khôn)"
 ];
 const FDI_PRIM_NAMES = [
   "",
-  "Răng cửa giữa sữa",
-  "Răng cửa bên sữa",
-  "Răng nanh sữa",
+  "Răng cửa giữa",
+  "Răng cửa bên",
+  "Răng nanh",
   "Răng cối sữa thứ nhất",
   "Răng cối sữa thứ hai"
 ];
@@ -1187,6 +1188,7 @@ Object.keys(FDI_QUADS).forEach(qKey => {
     const code = `${q}${p}`;
     const name = info.dent === "perm" ? FDI_PERM_NAMES[p] : FDI_PRIM_NAMES[p];
     const dentLabel = info.dent === "perm" ? "vĩnh viễn" : "răng sữa";
+    const fullName = `${name}, ${info.quadLabel} (${dentLabel})`;
     const tooth = {
       code,
       q,
@@ -1194,7 +1196,8 @@ Object.keys(FDI_QUADS).forEach(qKey => {
       arch: info.arch,
       side: info.side,
       dent: info.dent,
-      fullName: `${name}, ${info.quadLabel} — ${dentLabel}`
+      fullName,
+      fullLabel: `${code} — ${fullName}`
     };
     FDI_TEETH.push(tooth);
     FDI_BY_CODE[code] = tooth;
@@ -1264,10 +1267,38 @@ function buildFdiChoices(target) {
   return shuffleArray(pool);
 }
 
+function buildFdiNameChoices(target) {
+  const info = FDI_QUADS[target.q];
+  const candidates = [
+    `${info.mirror}${target.p}`,
+    `${info.opp}${target.p}`,
+    `${info.crossDent}${target.p}`,
+    `${target.q}${target.p - 1}`,
+    `${target.q}${target.p + 1}`,
+    `${info.diag}${target.p}`
+  ].filter(c => c !== target.code && FDI_BY_CODE[c]);
+  const pool = [target.code];
+  for (const c of candidates) {
+    if (pool.length >= 4) break;
+    if (!pool.includes(c)) pool.push(c);
+  }
+  if (pool.length < 4) {
+    const others = shuffleArray(FDI_TEETH.filter(t => !pool.includes(t.code)));
+    for (const t of others) {
+      if (pool.length >= 4) break;
+      pool.push(t.code);
+    }
+  }
+  return shuffleArray(pool);
+}
+
 function renderFdiSvg(dent) {
   const teeth = FDI_TEETH.filter(t => t.dent === dent);
   const mode = state.ui.fdiMode;
   const answered = fdiPicked !== null;
+  const dentBadge = dent === "perm"
+    ? { text: "Răng vĩnh viễn (32)", fill: "rgba(88,166,255,0.14)", stroke: "#58a6ff", color: "#58a6ff" }
+    : { text: "Răng sữa (20)", fill: "rgba(210,153,34,0.16)", stroke: "#d29922", color: "#d29922" };
   const teethSvg = teeth.map(t => {
     const g = getFdiToothGeometry(t);
     const rx = Math.round(Math.min(g.w, g.h) * 0.34);
@@ -1308,6 +1339,8 @@ function renderFdiSvg(dent) {
   }).join("");
 
   return `<svg class="fdi-svg" viewBox="0 0 560 410" role="img" aria-label="Sơ đồ cung răng FDI nhìn thẳng mặt bệnh nhân">
+    <rect x="6" y="6" width="144" height="24" rx="7" fill="${dentBadge.fill}" stroke="${dentBadge.stroke}" stroke-width="1.2"/>
+    <text x="78" y="18" fill="${dentBadge.color}" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="central">${dentBadge.text}</text>
     <text x="280" y="20" fill="#8b949e" font-size="12" font-weight="700" text-anchor="middle" letter-spacing="0.06em">HÀM TRÊN</text>
     <text x="280" y="396" fill="#8b949e" font-size="12" font-weight="700" text-anchor="middle" letter-spacing="0.06em">HÀM DƯỚI</text>
     <line x1="280" y1="34" x2="280" y2="376" stroke="#30363d" stroke-width="1.5" stroke-dasharray="5 5"/>
@@ -1325,7 +1358,7 @@ function nextFdiQuestion() {
   let candidates = pool.length > 1 ? pool.filter(t => t.code !== fdiLastCode) : pool;
   fdiCurrent = candidates[Math.floor(Math.random() * candidates.length)];
   fdiLastCode = fdiCurrent.code;
-  fdiChoices = buildFdiChoices(fdiCurrent);
+  fdiChoices = state.ui.fdiMode === "name" ? buildFdiNameChoices(fdiCurrent) : buildFdiChoices(fdiCurrent);
   fdiPicked = null;
   renderFdi();
 }
@@ -1389,19 +1422,24 @@ function renderFdi() {
   const dentLabel = fdiCurrent.dent === "perm" ? "Bộ răng vĩnh viễn (32 răng)" : "Bộ răng sữa (20 răng)";
   document.getElementById("fdi-dent-label").textContent = dentLabel;
 
-  const isLocate = state.ui.fdiMode === "locate";
+  const mode = state.ui.fdiMode;
+  const isLocate = mode === "locate";
   const answered = fdiPicked !== null;
   const promptHtml = isLocate
     ? `<div class="fdi-prompt">
         <p class="fdi-prompt-text">Bấm đúng vị trí chiếc răng có mã FDI:</p>
         <div class="fdi-code-pill">${fdiCurrent.code}</div>
       </div>`
-    : `<div class="fdi-prompt">
-        <p class="fdi-prompt-text">Chiếc răng đang đánh dấu <strong>?</strong> có mã FDI là số nào?</p>
-      </div>`;
+    : mode === "identify"
+      ? `<div class="fdi-prompt">
+          <p class="fdi-prompt-text">Chiếc răng đang đánh dấu <strong>?</strong> có mã FDI là số nào?</p>
+        </div>`
+      : `<div class="fdi-prompt">
+          <p class="fdi-prompt-text">Chiếc răng đang đánh dấu <strong>?</strong> có mã FDI và tên gọi đầy đủ là gì?</p>
+        </div>`;
 
   let choicesHtml = "";
-  if (!isLocate) {
+  if (mode === "identify") {
     choicesHtml = `<div class="fdi-choices">${fdiChoices.map((code, i) => {
       let cls = "opt fdi-choice";
       if (answered) {
@@ -1413,15 +1451,34 @@ function renderFdi() {
         <span>${code}</span>
       </button>`;
     }).join("")}</div>`;
+  } else if (mode === "name") {
+    choicesHtml = `<div class="options">${fdiChoices.map((code, i) => {
+      let cls = "opt fdi-name-choice";
+      if (answered) {
+        if (code === fdiCurrent.code) cls += " correct";
+        else if (code === fdiPicked) cls += " wrong";
+      }
+      return `<button type="button" class="${cls}" data-code="${code}" ${answered ? "disabled" : ""}>
+        <span class="opt-key">${LETTERS[i]}</span>
+        <span>${escapeHtml(FDI_BY_CODE[code].fullLabel)}</span>
+      </button>`;
+    }).join("")}</div>`;
   }
 
   let feedbackHtml = "";
   if (answered) {
     const ok = fdiPicked === fdiCurrent.code;
-    feedbackHtml = `<div class="feedback ${ok ? "ok" : "bad"}">
-      <div>${ok ? `Chính xác! Mã <strong>${fdiCurrent.code}</strong>` : `Chưa đúng (bạn chọn <strong>${fdiPicked}</strong>) — đáp án đúng là <strong>${fdiCurrent.code}</strong>`}</div>
-      <div class="feedback-note">${escapeHtml(fdiCurrent.fullName)}</div>
-    </div>`;
+    const pickedTooth = FDI_BY_CODE[fdiPicked];
+    feedbackHtml = ok
+      ? `<div class="feedback ok">
+          <div>Chính xác!</div>
+          <div class="feedback-note"><strong>${escapeHtml(fdiCurrent.fullLabel)}</strong></div>
+        </div>`
+      : `<div class="feedback bad">
+          <div>Chưa đúng!</div>
+          <div class="feedback-note">Bạn chọn: ${escapeHtml(pickedTooth ? pickedTooth.fullLabel : fdiPicked)}</div>
+          <div class="feedback-note">Đáp án đúng: <strong>${escapeHtml(fdiCurrent.fullLabel)}</strong></div>
+        </div>`;
   }
 
   const stage = document.getElementById("fdi-stage");
@@ -1443,7 +1500,7 @@ function renderFdi() {
       });
     });
   } else if (!isLocate && !answered) {
-    stage.querySelectorAll(".fdi-choice").forEach(btn => {
+    stage.querySelectorAll(".fdi-choice, .fdi-name-choice").forEach(btn => {
       btn.addEventListener("click", () => answerFdi(btn.dataset.code));
     });
   }
@@ -1554,7 +1611,7 @@ document.addEventListener("keydown", e => {
   } else if (state.ui.tab === "fdi") {
     if (e.key === "ArrowRight" || (e.key === "Enter" && fdiPicked !== null && tag !== "BUTTON")) {
       nextFdiQuestion();
-    } else if (state.ui.fdiMode === "identify" && fdiPicked === null) {
+    } else if ((state.ui.fdiMode === "identify" || state.ui.fdiMode === "name") && fdiPicked === null) {
       const k = e.key.toUpperCase();
       const idx = "ABCD".indexOf(k);
       const nidx = "1234".indexOf(k);
