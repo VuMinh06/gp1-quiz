@@ -120,7 +120,7 @@
 
   .tabs {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, 1fr);
     gap: 8px;
     margin-bottom: 14px;
   }
@@ -453,12 +453,138 @@
 
   .hidden { display: none !important; }
 
+  /* ---------- FDI Tooth Mode ---------- */
+  .fdi-prompt {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .fdi-prompt-text {
+    margin: 0;
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .fdi-code-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 78px;
+    padding: 6px 18px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    border: 1.5px solid var(--accent);
+    color: var(--accent);
+    font-size: 1.6rem;
+    font-weight: 800;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fdi-arch-wrap {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
+    margin: 8px 0 12px;
+  }
+
+  .fdi-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .tooth {
+    cursor: pointer;
+    outline: none;
+  }
+
+  .tooth-shape {
+    fill: #21262d;
+    stroke: #484f58;
+    stroke-width: 1.8;
+    transition: fill 0.15s, stroke 0.15s;
+  }
+
+  .tooth-label {
+    fill: #e6edf3;
+    font-size: 11px;
+    font-weight: 700;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tooth.interactive:hover .tooth-shape {
+    fill: rgba(88, 166, 255, 0.22);
+    stroke: #58a6ff;
+  }
+
+  .tooth.target .tooth-shape {
+    fill: rgba(88, 166, 255, 0.28);
+    stroke: #58a6ff;
+    stroke-width: 2.8;
+  }
+
+  .tooth.correct .tooth-shape {
+    fill: rgba(63, 185, 80, 0.30);
+    stroke: #3fb950;
+    stroke-width: 2.8;
+  }
+
+  .tooth.wrong .tooth-shape {
+    fill: rgba(248, 81, 73, 0.30);
+    stroke: #f85149;
+    stroke-width: 2.8;
+  }
+
+  .tooth.locked { cursor: default; }
+
+  .tooth:focus-visible .tooth-shape {
+    stroke: #58a6ff;
+    stroke-width: 3;
+  }
+
+  .fdi-choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    margin-top: 12px;
+  }
+
+  .fdi-choice {
+    justify-content: center;
+    align-items: center;
+    font-size: 1.15rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fdi-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
   @media (max-width: 520px) {
     .app { padding: 12px 10px 32px; }
     .card { padding: 16px 14px; }
     .question { font-size: 1rem; }
+    .tab { font-size: 0.82rem; padding: 8px 6px; }
     .controls { grid-template-columns: 1fr 1fr; }
     .controls .btn-flag { grid-column: 1 / -1; order: -1; }
+    .fdi-actions .btn { width: 100%; }
     .kbd-hint { display: none; }
   }
 </style>
@@ -468,7 +594,7 @@
   <header>
     <div class="brand">
       <h1>Giải Phẫu I — Active Recall</h1>
-      <p>41 OSPE Flashcard · 187 MCQ có đáp án · 210 MCQ tự luyện</p>
+      <p>41 OSPE Flashcard · 187 MCQ có đáp án · 210 MCQ tự luyện · 52 Răng FDI</p>
     </div>
     <button type="button" class="btn btn-ghost" id="btn-reset-all" title="Xóa toàn bộ tiến độ lưu trên máy">Xóa tiến độ</button>
   </header>
@@ -476,6 +602,7 @@
   <nav class="tabs" role="tablist" aria-label="Chế độ ôn tập">
     <button type="button" role="tab" class="tab" id="tab-ospe" aria-selected="true">OSPE Flashcard (41)</button>
     <button type="button" role="tab" class="tab" id="tab-mcq" aria-selected="false">MCQ Trắc nghiệm (397)</button>
+    <button type="button" role="tab" class="tab" id="tab-fdi" aria-selected="false">🦷 Đánh số răng (FDI)</button>
   </nav>
 
   <section id="view-ospe" aria-labelledby="tab-ospe">
@@ -537,6 +664,23 @@
       </label>
     </div>
   </section>
+
+  <section id="view-fdi" class="hidden" aria-labelledby="tab-fdi">
+    <div class="toolbar" id="fdi-modes"></div>
+    <div class="toolbar">
+      <div class="toolbar" id="fdi-filters" style="margin-bottom:0;flex:1;"></div>
+      <button type="button" class="btn btn-ghost" id="fdi-reset-stats">Đặt lại điểm</button>
+    </div>
+    <div class="stats">
+      <div class="stats-group" id="fdi-score"></div>
+      <span id="fdi-dent-label"></span>
+    </div>
+    <div id="fdi-stage"></div>
+    <div class="fdi-actions">
+      <span class="kbd-hint" style="font-size:0.8rem;color:var(--muted);">Phím tắt: A/B/C/D chọn số · →/Enter câu tiếp</span>
+      <button type="button" class="btn btn-accent" id="fdi-next">Câu tiếp →</button>
+    </div>
+  </section>
 </div>
 
 <script>
@@ -556,16 +700,30 @@ function loadState() {
     ospeFlags: [],
     mcqFlags: [],
     mcqAnswers: {},
-    ui: { tab: "ospe", ospeRegion: "Tất cả", mcqMode: "answered", mcqPart: "all" }
+    fdiStats: { ok: 0, bad: 0, streak: 0 },
+    ui: {
+      tab: "ospe",
+      ospeRegion: "Tất cả",
+      mcqMode: "answered",
+      mcqPart: "all",
+      fdiMode: "locate",
+      fdiFilter: "all"
+    }
   };
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return fallback;
     const parsed = JSON.parse(raw);
+    const fs = parsed.fdiStats && typeof parsed.fdiStats === "object" ? parsed.fdiStats : {};
     return {
       ospeFlags: Array.isArray(parsed.ospeFlags) ? parsed.ospeFlags : [],
       mcqFlags: Array.isArray(parsed.mcqFlags) ? parsed.mcqFlags : [],
       mcqAnswers: parsed.mcqAnswers && typeof parsed.mcqAnswers === "object" ? parsed.mcqAnswers : {},
+      fdiStats: {
+        ok: Number.isFinite(Number(fs.ok)) ? Number(fs.ok) : 0,
+        bad: Number.isFinite(Number(fs.bad)) ? Number(fs.bad) : 0,
+        streak: Number.isFinite(Number(fs.streak)) ? Number(fs.streak) : 0
+      },
       ui: Object.assign(fallback.ui, parsed.ui || {})
     };
   } catch (e) {
@@ -579,6 +737,7 @@ function saveState() {
       ospeFlags: Array.from(ospeFlags),
       mcqFlags: Array.from(mcqFlags),
       mcqAnswers: state.mcqAnswers,
+      fdiStats: state.fdiStats,
       ui: state.ui
     }));
   } catch (e) {
@@ -628,15 +787,17 @@ function shuffleArray(arr) {
 }
 
 function switchTab(tab) {
-  state.ui.tab = tab;
+  const valid = ["ospe", "mcq", "fdi"].includes(tab) ? tab : "ospe";
+  state.ui.tab = valid;
   saveState();
-  const isOspe = tab === "ospe";
-  document.getElementById("tab-ospe").classList.toggle("active", isOspe);
-  document.getElementById("tab-ospe").setAttribute("aria-selected", String(isOspe));
-  document.getElementById("tab-mcq").classList.toggle("active", !isOspe);
-  document.getElementById("tab-mcq").setAttribute("aria-selected", String(!isOspe));
-  document.getElementById("view-ospe").classList.toggle("hidden", !isOspe);
-  document.getElementById("view-mcq").classList.toggle("hidden", isOspe);
+  ["ospe", "mcq", "fdi"].forEach(id => {
+    const active = valid === id;
+    const tabEl = document.getElementById("tab-" + id);
+    const viewEl = document.getElementById("view-" + id);
+    tabEl.classList.toggle("active", active);
+    tabEl.setAttribute("aria-selected", String(active));
+    viewEl.classList.toggle("hidden", !active);
+  });
 }
 
 /* ---------- OSPE ---------- */
@@ -977,9 +1138,327 @@ function toggleMcqFlag() {
   renderMcq();
 }
 
+/* ---------- FDI Tooth Numbering ---------- */
+const FDI_MODES = [
+  { id: "locate", label: "Đọc số → Bấm vị trí" },
+  { id: "identify", label: "Nhìn vị trí → Chọn số" }
+];
+const FDI_FILTERS = [
+  { id: "all", label: "Tất cả (52)" },
+  { id: "perm", label: "Răng vĩnh viễn (1–4)" },
+  { id: "prim", label: "Răng sữa (5–8)" }
+];
+const FDI_QUADS = {
+  1: { arch: "upper", side: "right", dent: "perm", quadLabel: "hàm trên phải", max: 8, mirror: 2, opp: 4, diag: 3 },
+  2: { arch: "upper", side: "left",  dent: "perm", quadLabel: "hàm trên trái", max: 8, mirror: 1, opp: 3, diag: 4 },
+  3: { arch: "lower", side: "left",  dent: "perm", quadLabel: "hàm dưới trái", max: 8, mirror: 4, opp: 2, diag: 1 },
+  4: { arch: "lower", side: "right", dent: "perm", quadLabel: "hàm dưới phải", max: 8, mirror: 3, opp: 1, diag: 2 },
+  5: { arch: "upper", side: "right", dent: "prim", quadLabel: "hàm trên phải", max: 5, mirror: 6, opp: 8, diag: 7 },
+  6: { arch: "upper", side: "left",  dent: "prim", quadLabel: "hàm trên trái", max: 5, mirror: 5, opp: 7, diag: 8 },
+  7: { arch: "lower", side: "left",  dent: "prim", quadLabel: "hàm dưới trái", max: 5, mirror: 8, opp: 6, diag: 5 },
+  8: { arch: "lower", side: "right", dent: "prim", quadLabel: "hàm dưới phải", max: 5, mirror: 7, opp: 5, diag: 6 }
+};
+const FDI_PERM_NAMES = [
+  "",
+  "Răng cửa giữa",
+  "Răng cửa bên",
+  "Răng nanh",
+  "Răng tiền cối thứ nhất",
+  "Răng tiền cối thứ hai",
+  "Răng cối lớn thứ nhất",
+  "Răng cối lớn thứ hai",
+  "Răng cối lớn thứ ba (răng khôn)"
+];
+const FDI_PRIM_NAMES = [
+  "",
+  "Răng cửa giữa sữa",
+  "Răng cửa bên sữa",
+  "Răng nanh sữa",
+  "Răng cối sữa thứ nhất",
+  "Răng cối sữa thứ hai"
+];
+
+const FDI_TEETH = [];
+const FDI_BY_CODE = {};
+Object.keys(FDI_QUADS).forEach(qKey => {
+  const q = Number(qKey);
+  const info = FDI_QUADS[q];
+  for (let p = 1; p <= info.max; p++) {
+    const code = `${q}${p}`;
+    const name = info.dent === "perm" ? FDI_PERM_NAMES[p] : FDI_PRIM_NAMES[p];
+    const dentLabel = info.dent === "perm" ? "vĩnh viễn" : "răng sữa";
+    const tooth = {
+      code,
+      q,
+      p,
+      arch: info.arch,
+      side: info.side,
+      dent: info.dent,
+      fullName: `${name}, ${info.quadLabel} — ${dentLabel}`
+    };
+    FDI_TEETH.push(tooth);
+    FDI_BY_CODE[code] = tooth;
+  }
+});
+
+let fdiCurrent = null;
+let fdiChoices = [];
+let fdiPicked = null;
+let fdiLastCode = null;
+
+function getFdiPool() {
+  if (state.ui.fdiFilter === "perm") return FDI_TEETH.filter(t => t.dent === "perm");
+  if (state.ui.fdiFilter === "prim") return FDI_TEETH.filter(t => t.dent === "prim");
+  return FDI_TEETH;
+}
+
+function getFdiToothGeometry(tooth) {
+  const isPerm = tooth.dent === "perm";
+  const angles = isPerm ? [7.5, 18.5, 29.5, 40.5, 51.5, 62.5, 73.5, 84.5] : [11, 27, 44, 62, 80];
+  const rx = isPerm ? 186 : 156;
+  const ry = isPerm ? 144 : 128;
+  const cx = 280;
+  const cy = tooth.arch === "upper" ? (isPerm ? 188 : 186) : (isPerm ? 222 : 224);
+  const rad = angles[tooth.p - 1] * Math.PI / 180;
+  // Patient right is LEFT side of screen (-1); patient left is RIGHT side (+1)
+  const sign = tooth.side === "right" ? -1 : 1;
+  const x = cx + sign * rx * Math.sin(rad);
+  const y = tooth.arch === "upper" ? cy - ry * Math.cos(rad) : cy + ry * Math.cos(rad);
+  const rotBase = angles[tooth.p - 1];
+  const rot = tooth.arch === "upper" ? sign * rotBase : -sign * rotBase;
+  let w, h;
+  if (isPerm) {
+    if (tooth.p <= 2) { w = 22; h = 18; }
+    else if (tooth.p === 3) { w = 21; h = 22; }
+    else if (tooth.p <= 5) { w = 22; h = 22; }
+    else { w = 25; h = 24; }
+  } else {
+    if (tooth.p <= 2) { w = 24; h = 20; }
+    else if (tooth.p === 3) { w = 23; h = 23; }
+    else { w = 28; h = 25; }
+  }
+  return { x, y, w, h, rot };
+}
+
+function buildFdiChoices(target) {
+  const info = FDI_QUADS[target.q];
+  const candidates = [
+    `${info.mirror}${target.p}`,
+    `${info.opp}${target.p}`,
+    `${target.q}${target.p - 1}`,
+    `${target.q}${target.p + 1}`,
+    `${info.diag}${target.p}`
+  ].filter(c => c !== target.code && FDI_BY_CODE[c]);
+  const pool = [target.code];
+  for (const c of candidates) {
+    if (pool.length >= 4) break;
+    if (!pool.includes(c)) pool.push(c);
+  }
+  if (pool.length < 4) {
+    const sameDent = shuffleArray(FDI_TEETH.filter(t => t.dent === target.dent && !pool.includes(t.code)));
+    for (const t of sameDent) {
+      if (pool.length >= 4) break;
+      pool.push(t.code);
+    }
+  }
+  return shuffleArray(pool);
+}
+
+function renderFdiSvg(dent) {
+  const teeth = FDI_TEETH.filter(t => t.dent === dent);
+  const mode = state.ui.fdiMode;
+  const answered = fdiPicked !== null;
+  const teethSvg = teeth.map(t => {
+    const g = getFdiToothGeometry(t);
+    const rx = Math.round(Math.min(g.w, g.h) * 0.34);
+    let cls = "tooth";
+    let label = "";
+    if (mode === "locate") {
+      if (!answered) {
+        cls += " interactive";
+      } else {
+        cls += " locked";
+        if (t.code === fdiCurrent.code) {
+          cls += " correct";
+          label = t.code;
+        } else if (t.code === fdiPicked) {
+          cls += " wrong";
+          label = t.code;
+        }
+      }
+    } else {
+      cls += " locked";
+      if (t.code === fdiCurrent.code) {
+        if (!answered) {
+          cls += " target";
+          label = "?";
+        } else {
+          cls += " correct";
+          label = t.code;
+        }
+      }
+    }
+    const interactiveAttr = mode === "locate" && !answered
+      ? `role="button" tabindex="0" aria-label="Chọn răng vị trí này"`
+      : `aria-hidden="true"`;
+    return `<g class="${cls}" data-code="${t.code}" ${interactiveAttr}>
+      <rect class="tooth-shape" x="${(g.x - g.w / 2).toFixed(1)}" y="${(g.y - g.h / 2).toFixed(1)}" width="${g.w}" height="${g.h}" rx="${rx}" transform="rotate(${g.rot.toFixed(1)} ${g.x.toFixed(1)} ${g.y.toFixed(1)})"/>
+      ${label ? `<text class="tooth-label" x="${g.x.toFixed(1)}" y="${g.y.toFixed(1)}">${label}</text>` : ""}
+    </g>`;
+  }).join("");
+
+  return `<svg class="fdi-svg" viewBox="0 0 560 410" role="img" aria-label="Sơ đồ cung răng FDI nhìn thẳng mặt bệnh nhân">
+    <text x="280" y="20" fill="#8b949e" font-size="12" font-weight="700" text-anchor="middle" letter-spacing="0.06em">HÀM TRÊN</text>
+    <text x="280" y="396" fill="#8b949e" font-size="12" font-weight="700" text-anchor="middle" letter-spacing="0.06em">HÀM DƯỚI</text>
+    <line x1="280" y1="34" x2="280" y2="376" stroke="#30363d" stroke-width="1.5" stroke-dasharray="5 5"/>
+    <line x1="84" y1="205" x2="476" y2="205" stroke="#30363d" stroke-width="1.5" stroke-dasharray="5 5"/>
+    <rect x="4" y="190" width="72" height="30" rx="8" fill="rgba(210,153,34,0.16)" stroke="#d29922" stroke-width="1.4"/>
+    <text x="40" y="205" fill="#d29922" font-size="11" font-weight="800" text-anchor="middle" dominant-baseline="central">PHẢI BN</text>
+    <rect x="484" y="190" width="72" height="30" rx="8" fill="rgba(88,166,255,0.14)" stroke="#58a6ff" stroke-width="1.4"/>
+    <text x="520" y="205" fill="#58a6ff" font-size="11" font-weight="800" text-anchor="middle" dominant-baseline="central">TRÁI BN</text>
+    ${teethSvg}
+  </svg>`;
+}
+
+function nextFdiQuestion() {
+  const pool = getFdiPool();
+  let candidates = pool.length > 1 ? pool.filter(t => t.code !== fdiLastCode) : pool;
+  fdiCurrent = candidates[Math.floor(Math.random() * candidates.length)];
+  fdiLastCode = fdiCurrent.code;
+  fdiChoices = buildFdiChoices(fdiCurrent);
+  fdiPicked = null;
+  renderFdi();
+}
+
+function answerFdi(code) {
+  if (!fdiCurrent || fdiPicked !== null) return;
+  fdiPicked = code;
+  if (code === fdiCurrent.code) {
+    state.fdiStats.ok++;
+    state.fdiStats.streak++;
+  } else {
+    state.fdiStats.bad++;
+    state.fdiStats.streak = 0;
+  }
+  saveState();
+  renderFdi();
+}
+
+function renderFdiToolbars() {
+  const modesWrap = document.getElementById("fdi-modes");
+  modesWrap.innerHTML = FDI_MODES.map(m => {
+    const active = state.ui.fdiMode === m.id ? " active" : "";
+    return `<button type="button" class="pill${active}" data-fdi-mode="${m.id}">${escapeHtml(m.label)}</button>`;
+  }).join("");
+  modesWrap.querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.ui.fdiMode = btn.dataset.fdiMode;
+      saveState();
+      nextFdiQuestion();
+    });
+  });
+
+  const filtersWrap = document.getElementById("fdi-filters");
+  filtersWrap.innerHTML = FDI_FILTERS.map(f => {
+    const active = state.ui.fdiFilter === f.id ? " active" : "";
+    return `<button type="button" class="pill${active}" data-fdi-filter="${f.id}">${escapeHtml(f.label)}</button>`;
+  }).join("");
+  filtersWrap.querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.ui.fdiFilter = btn.dataset.fdiFilter;
+      saveState();
+      nextFdiQuestion();
+    });
+  });
+}
+
+function renderFdi() {
+  renderFdiToolbars();
+  const s = state.fdiStats;
+  document.getElementById("fdi-score").innerHTML = [
+    `<span class="stat-ok">Đúng: ${s.ok}</span>`,
+    `<span class="stat-bad">Sai: ${s.bad}</span>`,
+    `<span class="stat-amber">Chuỗi đúng: ${s.streak}</span>`
+  ].join("");
+
+  if (!fdiCurrent) {
+    document.getElementById("fdi-dent-label").textContent = "";
+    return;
+  }
+
+  const dentLabel = fdiCurrent.dent === "perm" ? "Bộ răng vĩnh viễn (32 răng)" : "Bộ răng sữa (20 răng)";
+  document.getElementById("fdi-dent-label").textContent = dentLabel;
+
+  const isLocate = state.ui.fdiMode === "locate";
+  const answered = fdiPicked !== null;
+  const promptHtml = isLocate
+    ? `<div class="fdi-prompt">
+        <p class="fdi-prompt-text">Bấm đúng vị trí chiếc răng có mã FDI:</p>
+        <div class="fdi-code-pill">${fdiCurrent.code}</div>
+      </div>`
+    : `<div class="fdi-prompt">
+        <p class="fdi-prompt-text">Chiếc răng đang đánh dấu <strong>?</strong> có mã FDI là số nào?</p>
+      </div>`;
+
+  let choicesHtml = "";
+  if (!isLocate) {
+    choicesHtml = `<div class="fdi-choices">${fdiChoices.map((code, i) => {
+      let cls = "opt fdi-choice";
+      if (answered) {
+        if (code === fdiCurrent.code) cls += " correct";
+        else if (code === fdiPicked) cls += " wrong";
+      }
+      return `<button type="button" class="${cls}" data-code="${code}" ${answered ? "disabled" : ""}>
+        <span class="opt-key">${LETTERS[i]}</span>
+        <span>${code}</span>
+      </button>`;
+    }).join("")}</div>`;
+  }
+
+  let feedbackHtml = "";
+  if (answered) {
+    const ok = fdiPicked === fdiCurrent.code;
+    feedbackHtml = `<div class="feedback ${ok ? "ok" : "bad"}">
+      <div>${ok ? `Chính xác! Mã <strong>${fdiCurrent.code}</strong>` : `Chưa đúng (bạn chọn <strong>${fdiPicked}</strong>) — đáp án đúng là <strong>${fdiCurrent.code}</strong>`}</div>
+      <div class="feedback-note">${escapeHtml(fdiCurrent.fullName)}</div>
+    </div>`;
+  }
+
+  const stage = document.getElementById("fdi-stage");
+  stage.innerHTML = `<div class="card">
+    ${promptHtml}
+    <div class="fdi-arch-wrap">${renderFdiSvg(fdiCurrent.dent)}</div>
+    ${choicesHtml}
+    ${feedbackHtml}
+  </div>`;
+
+  if (isLocate && !answered) {
+    stage.querySelectorAll(".tooth.interactive").forEach(el => {
+      el.addEventListener("click", () => answerFdi(el.dataset.code));
+      el.addEventListener("keydown", e => {
+        if (e.key === " " || e.key === "Enter") {
+          e.preventDefault();
+          answerFdi(el.dataset.code);
+        }
+      });
+    });
+  } else if (!isLocate && !answered) {
+    stage.querySelectorAll(".fdi-choice").forEach(btn => {
+      btn.addEventListener("click", () => answerFdi(btn.dataset.code));
+    });
+  }
+}
+
 /* ---------- Events ---------- */
 document.getElementById("tab-ospe").addEventListener("click", () => switchTab("ospe"));
 document.getElementById("tab-mcq").addEventListener("click", () => switchTab("mcq"));
+document.getElementById("tab-fdi").addEventListener("click", () => switchTab("fdi"));
+document.getElementById("fdi-next").addEventListener("click", nextFdiQuestion);
+document.getElementById("fdi-reset-stats").addEventListener("click", () => {
+  state.fdiStats = { ok: 0, bad: 0, streak: 0 };
+  saveState();
+  renderFdi();
+});
 
 document.getElementById("ospe-filter-flag").addEventListener("click", () => {
   ospeOnlyFlagged = !ospeOnlyFlagged;
@@ -1034,11 +1513,13 @@ document.getElementById("btn-reset-all").addEventListener("click", () => {
   ospeFlags.clear();
   mcqFlags.clear();
   state.mcqAnswers = {};
+  state.fdiStats = { ok: 0, bad: 0, streak: 0 };
   ospeOnlyFlagged = false;
   mcqOnlyFlagged = false;
   saveState();
   buildOspeDeck(false);
   buildMcqDeck(false);
+  renderFdi();
 });
 
 document.addEventListener("keydown", e => {
@@ -1056,7 +1537,7 @@ document.addEventListener("keydown", e => {
     } else if (e.key.toLowerCase() === "f") {
       toggleOspeFlag();
     }
-  } else {
+  } else if (state.ui.tab === "mcq") {
     if (e.key === "ArrowLeft" && mcqIdx > 0) {
       mcqIdx--; renderMcq();
     } else if (e.key === "ArrowRight" && mcqIdx < mcqDeck.length - 1) {
@@ -1070,15 +1551,28 @@ document.addEventListener("keydown", e => {
       if (idx !== -1) chooseMcq(LETTERS[idx]);
       else if (nidx !== -1) chooseMcq(LETTERS[nidx]);
     }
+  } else if (state.ui.tab === "fdi") {
+    if (e.key === "ArrowRight" || (e.key === "Enter" && fdiPicked !== null && tag !== "BUTTON")) {
+      nextFdiQuestion();
+    } else if (state.ui.fdiMode === "identify" && fdiPicked === null) {
+      const k = e.key.toUpperCase();
+      const idx = "ABCD".indexOf(k);
+      const nidx = "1234".indexOf(k);
+      if (idx !== -1 && fdiChoices[idx]) answerFdi(fdiChoices[idx]);
+      else if (nidx !== -1 && fdiChoices[nidx]) answerFdi(fdiChoices[nidx]);
+    }
   }
 });
 
 /* ---------- Init ---------- */
 if (!OSPE_REGIONS.includes(state.ui.ospeRegion)) state.ui.ospeRegion = "Tất cả";
 if (!MCQ_MODES.some(m => m.id === state.ui.mcqMode)) state.ui.mcqMode = "answered";
-switchTab(state.ui.tab === "mcq" ? "mcq" : "ospe");
+if (!FDI_MODES.some(m => m.id === state.ui.fdiMode)) state.ui.fdiMode = "locate";
+if (!FDI_FILTERS.some(f => f.id === state.ui.fdiFilter)) state.ui.fdiFilter = "all";
+switchTab(["ospe", "mcq", "fdi"].includes(state.ui.tab) ? state.ui.tab : "ospe");
 buildOspeDeck(false);
 buildMcqDeck(false);
+nextFdiQuestion();
 </script>
 </body>
 </html>
