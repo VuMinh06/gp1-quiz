@@ -339,7 +339,7 @@ try {
   /* ---------- Segmented Mode Navigation ---------- */
   .tabs {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: var(--space-1);
     padding: var(--space-1);
     background: var(--bg-track);
@@ -720,6 +720,77 @@ try {
     50% { stroke-opacity: 0.52; }
   }
 
+  /* ---------- Study Guide Mode ---------- */
+  .guide-card { padding: var(--space-5); }
+  .guide-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .guide-head h2 { margin: 0; font-size: 1.08rem; font-weight: 700; color: var(--text-primary); }
+  .guide-sub { margin: 2px 0 0; font-size: 0.82rem; color: var(--text-muted); }
+  .guide-block { margin-top: var(--space-4); }
+  .guide-block h3 {
+    margin: 0 0 var(--space-2);
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: -0.01em;
+  }
+  .guide-list {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.91rem;
+    line-height: 1.55;
+    color: var(--text-primary);
+  }
+  .guide-list li strong { color: var(--text-primary); }
+  .guide-table-wrap {
+    overflow-x: auto;
+    margin-top: var(--space-2);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+  }
+  .guide-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+    background: var(--bg-elevated);
+  }
+  .guide-table th, .guide-table td {
+    text-align: left;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border-subtle);
+    vertical-align: top;
+  }
+  .guide-table th {
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    background: var(--bg-track);
+  }
+  .guide-table tr:last-child td { border-bottom: none; }
+  .guide-cta {
+    margin-top: var(--space-4);
+    padding-top: var(--space-3);
+    border-top: 1px dashed var(--border-subtle);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+    justify-content: flex-end;
+  }
+
   /* ---------- Responsive Breakpoints ---------- */
   @media (max-width: 640px) {
     .app { padding: var(--space-3) var(--space-3) var(--space-6); }
@@ -727,9 +798,11 @@ try {
     .brand h1 { font-size: 1.05rem; }
     .brand p { font-size: 0.75rem; }
     .topbar-actions { width: 100%; justify-content: flex-end; }
-    .tabs { gap: 4px; }
-    .tab { flex-direction: column; gap: 3px; padding: 8px 4px; font-size: 0.78rem; min-height: 54px; }
+    .tabs { grid-template-columns: repeat(2, 1fr); gap: 4px; }
+    .tab { flex-direction: row; gap: 6px; padding: 8px 6px; font-size: 0.8rem; min-height: 46px; }
     .tab-count { display: none; }
+    .guide-card { padding: var(--space-4) var(--space-3); }
+    .guide-cta .btn { width: 100%; }
     .panel-controls { padding: var(--space-2); }
     .card { padding: var(--space-4) var(--space-3); }
     .question { font-size: 1.02rem; }
@@ -809,6 +882,14 @@ try {
       </svg>
       <span>Đánh số răng FDI</span>
       <span class="tab-count">52</span>
+    </button>
+    <button type="button" role="tab" class="tab" id="tab-guide" aria-controls="view-guide" aria-selected="false" tabindex="-1">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/>
+        <path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/>
+      </svg>
+      <span>Ôn nhanh</span>
+      <span class="tab-count">3</span>
     </button>
   </nav>
 
@@ -942,6 +1023,200 @@ try {
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
         </button>
       </div>
+    </section>
+
+    <section id="view-guide" class="hidden" role="tabpanel" aria-labelledby="tab-guide">
+      <div class="panel-controls">
+        <div class="toolbar" id="guide-filters">
+          <button type="button" class="pill active" aria-pressed="true" data-guide="all">Tất cả (3 chặng)</button>
+          <button type="button" class="pill" aria-pressed="false" data-guide="1">Chặng 1: Xương &amp; Khớp</button>
+          <button type="button" class="pill" aria-pressed="false" data-guide="2">Chặng 2: Cơ &amp; Định khu</button>
+          <button type="button" class="pill" aria-pressed="false" data-guide="3">Chặng 3: Đầu–Mặt–Cổ &amp; TK</button>
+        </div>
+      </div>
+
+      <article class="card guide-card" data-guide-section="1">
+        <div class="guide-head">
+          <div>
+            <h2>Chặng 1 — Hệ Xương &amp; Khớp</h2>
+            <p class="guide-sub">Đọc 5–6 phút → mở khóa ngay 79 câu MCQ Phần 1</p>
+          </div>
+          <span class="badge badge-id">Phần 1 · 79 câu</span>
+        </div>
+
+        <div class="guide-block">
+          <h3>1. Đại cương xương</h3>
+          <ul class="guide-list">
+            <li>Bộ xương người có <strong>206 xương</strong>, <strong>4 chức năng chính</strong>: nâng đỡ, bảo vệ, vận động, tạo máu/dự trữ khoáng <em>(bẫy sai: "tạo mỡ", "tạo calci")</em>.</li>
+            <li>Xương dài ra nhờ <strong>sụn tiếp hợp ở đầu xương</strong> <em>(bẫy sai: "nhờ thân xương có buồng tủy")</em>.</li>
+            <li>Người già thoái hóa khớp do bong tróc <strong>sụn khớp</strong>.</li>
+          </ul>
+        </div>
+
+        <div class="guide-block">
+          <h3>2. Xương &amp; Khớp Chi trên</h3>
+          <ul class="guide-list">
+            <li><strong>Xương đòn:</strong> hay gãy ở <strong>điểm nối 2/3 trong – 1/3 ngoài</strong>. Dây chằng <strong>quạ–đòn</strong> gồm <strong>dây chằng thang + dây chằng nón</strong>.</li>
+            <li><strong>Xương vai:</strong> nằm từ <strong>xương sườn 2 → 7</strong>; khuyết vai (ĐM–TK trên vai) ở <strong>bờ trên</strong>; chỏm cánh tay khớp <strong>ổ chảo</strong>.</li>
+            <li><strong>Gân cơ nhị đầu:</strong> đầu dài bám <strong>củ trên ổ chảo</strong>, nằm <strong>trong bao khớp vai</strong>, đi trong <strong>rãnh gian củ</strong>, bám tận vào <strong>lồi củ quay</strong>.</li>
+            <li><strong>Xương cánh tay:</strong> mặt trước có <strong>lồi củ delta</strong>, mặt sau có <strong>rãnh TK quay</strong>.</li>
+            <li><strong>Khớp khuỷu &amp; Cẳng tay:</strong> khớp khuỷu gồm <strong>3 khớp</strong>. <strong>Rãnh TK trụ</strong> tạo bởi <strong>mỏm khuỷu + mỏm trên lồi cầu trong</strong>. Ngã chống tay hay gãy <strong>xương quay</strong>; tay "cán giá" do trật <strong>mỏm trâm trụ</strong>.</li>
+            <li><strong>Xương cổ tay (8 xương):</strong> hàng trên <strong>Thuyền – Nguyệt – Tháp – Đậu</strong> <em>(bẫy: Thang KHÔNG thuộc hàng trên)</em>; hàng dưới <strong>Thang – Thê – Cả – Móc</strong> → <strong>Thang</strong> khớp bàn I, <strong>Cả</strong> khớp bàn III.</li>
+          </ul>
+        </div>
+
+        <div class="guide-block">
+          <h3>3. Xương &amp; Khớp Chi dưới</h3>
+          <ul class="guide-list">
+            <li><strong>Xương chậu:</strong> đỉnh <strong>mào chậu</strong> ngang <strong>L4</strong> (sờ được dưới da). <strong>Dây chằng bẹn</strong>: gai chậu trước trên → <strong>củ mu</strong> (mốc đo bề cao tử cung).</li>
+            <li><strong>Khuyết ngồi lớn:</strong> cơ hình lê, TK ngồi, bì đùi sau, mông dưới, thẹn đi qua.</li>
+            <li><strong>Sản khoa:</strong> <strong>gai ngồi</strong> làm sanh khó; đường kính lưỡng gai nhỏ nhất = nối <strong>2 gai ngồi</strong>; đường kính ngắn nhất cản trở chuyển dạ = <strong>trước–sau</strong>.</li>
+            <li><strong>Khớp hông &amp; Đùi:</strong> chỏm đùi khớp <strong>diện nguyệt</strong> ổ cối; qua khuyết ổ cối là <strong>DC ngang ổ cối</strong>; DC trong khớp = <strong>DC chỏm đùi</strong>; DC khỏe nhất = <strong>DC chậu–đùi</strong>. Người già hay gãy <strong>cổ giải phẫu</strong>; sờ dưới da được <strong>mấu chuyển lớn</strong>.</li>
+            <li><strong>Khớp gối &amp; Chày:</strong> khớp gối gồm <strong>3 xương</strong>; DC trong bao khớp = <strong>chéo trước &amp; chéo sau</strong>. Đầu dưới xương chày có <strong>mắt cá trong</strong>; <strong>mặt ngoài xương chày KHÔNG sờ được dưới da</strong>.</li>
+          </ul>
+        </div>
+
+        <div class="guide-block">
+          <h3>4. Hộp sọ &amp; Bảng 8 lỗ nền sọ</h3>
+          <ul class="guide-list">
+            <li><strong>Phân khối bẫy:</strong> <strong>xương sàng</strong> thuộc <strong>khối xương sọ</strong> (không phải mặt); <strong>xương hàm trên</strong> thuộc <strong>khối xương mặt</strong> (không phải sọ). <strong>Xương trán</strong> tạo <strong>trần ổ mắt</strong>.</li>
+            <li><strong>Xương bướm:</strong> mỏm yên trước, <strong>xoang TM hang</strong> ở 2 bên thân xương bướm, 2 bên lỗ mũi sau là <strong>chân bướm trong</strong>.</li>
+            <li><strong>Mặt trong sọ:</strong> khớp TMJ = lồi cầu hàm dưới + <strong>hố hàm</strong> xương thái dương; C1 khớp <strong>lồi cầu chẩm</strong>. Rãnh <strong>ĐM màng não giữa</strong> → xương thái dương; <strong>hội lưu các xoang / xoang ngang</strong> → xương chẩm; <strong>ống cảnh &amp; lỗ ống tai trong</strong> → xương đá.</li>
+          </ul>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>Lỗ nền sọ / mặt</th><th>Cấu trúc đi qua</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Khe ổ mắt trên</strong></td><td>TK III, IV, V1, VI</td></tr>
+                <tr><td><strong>Lỗ tròn</strong> <em>(ra mặt: dưới ổ mắt)</em></td><td>TK V2 (hàm trên)</td></tr>
+                <tr><td><strong>Lỗ bầu dục</strong> <em>(ra mặt: lỗ cằm)</em></td><td>TK V3 (hàm dưới)</td></tr>
+                <tr><td><strong>Lỗ gai</strong></td><td>ĐM màng não giữa <em>(đứt → máu tụ ngoài màng cứng)</em></td></tr>
+                <tr><td><strong>Lỗ ống tai trong</strong></td><td>TK VII, VII', VIII</td></tr>
+                <tr><td><strong>Lỗ trâm chũm</strong></td><td>TK VII</td></tr>
+                <tr><td><strong>Lỗ TM cảnh trong</strong></td><td>TK IX, X, XI <em>(+ xoang xích-ma đổ vào)</em></td></tr>
+                <tr><td><strong>Lỗ hạ thiệt</strong></td><td>TK XII</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="guide-cta">
+          <button type="button" class="btn btn-accent" data-jump-mcq="answered:1">
+            <span>Luyện ngay 79 câu Phần 1</span>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </button>
+        </div>
+      </article>
+
+      <article class="card guide-card" data-guide-section="2">
+        <div class="guide-head">
+          <div>
+            <h2>Chặng 2 — Hệ Cơ &amp; Giải phẫu Định khu</h2>
+            <p class="guide-sub">Đọc 6–7 phút → mở khóa ngay 108 câu MCQ Phần 2</p>
+          </div>
+          <span class="badge badge-id">Phần 2 · 108 câu</span>
+        </div>
+
+        <div class="guide-block">
+          <h3>1. Đại cương &amp; Cơ Đầu–Mặt–Cổ</h3>
+          <ul class="guide-list">
+            <li>Dựa vào chức năng có <strong>3 loại cơ</strong>: cơ vân (vận động theo ý muốn), cơ trơn &amp; cơ tim (thần kinh tự chủ). <strong>Cơ nhị thân:</strong> vai móng, chẩm trán, cơ hoành.</li>
+            <li><strong>Cơ bám da mặt:</strong> biểu hiện nét mặt, vận động bởi <strong>TK VII</strong> <em>(bẫy: <strong>cơ mút</strong> là cơ bám da mặt, KHÔNG phải cơ nhai; liệt VII miệng méo về bên lành)</em>.</li>
+            <li><strong>Cơ nhai (4 cặp):</strong> thái dương (hố thái dương), cắn, chân bướm trong &amp; ngoài — vận động khớp TMJ, do <strong>TK V3</strong> chi phối <em>(bẫy sai: V2 / phát âm)</em>.</li>
+            <li><strong>Cơ cổ:</strong> trên móng (nhị thân, trâm móng, cằm móng…); dưới móng (ức móng, ức giáp, giáp móng, <strong>vai móng</strong> — do quai cổ C2–C3). <strong>Cơ ức đòn chũm &amp; cơ thang</strong> do <strong>TK XI (phụ)</strong> vận động. <strong>Cơ bậc thang trước</strong> chia ĐM dưới đòn làm 3 đoạn; đám rối cổ đi ra giữa bậc thang trước &amp; giữa.</li>
+          </ul>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>Tam giác cổ</th><th>Thành phần chính / Giới hạn hay hỏi</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Dưới hàm</strong></td><td>ĐM mặt, ĐM lưỡi, TK XII <em>(cạnh: xương hàm dưới, trâm móng, nhị thân)</em></td></tr>
+                <tr><td><strong>Cảnh</strong></td><td>ĐM cảnh chung, TM cảnh trong, TK X <em>(cạnh: bụng sau nhị thân, bờ trước ức đòn chũm, bụng trên vai móng)</em></td></tr>
+                <tr><td><strong>Chẩm</strong></td><td>Đám rối TK cổ</td></tr>
+                <tr><td><strong>Vai đòn</strong></td><td>Đám rối TK cánh tay</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="guide-block">
+          <h3>2. Cơ &amp; Mạch–TK Chi trên</h3>
+          <ul class="guide-list">
+            <li><strong>Thành nách:</strong> trước (ngực lớn, ngực bé), ngoài (delta, quạ–cánh tay, nhị đầu). <strong>Lỗ tứ giác:</strong> trên tròn bé, dưới tròn lớn, ngoài xương cánh tay, trong đầu dài tam đầu <em>(bẫy sai: gân nhị đầu)</em> → TK nách + ĐM mũ cánh tay sau.</li>
+            <li><strong>Cánh tay:</strong> trước có nhị đầu, cánh tay, quạ–cánh tay (<strong>TK cơ bì</strong>); sau chỉ có cơ tam đầu (<strong>TK quay</strong>).</li>
+            <li><strong>Cẳng tay &amp; Bàn tay:</strong> ĐM quay đi bờ trong <strong>cơ cánh tay quay</strong>. Bám mỏm trên lồi cầu trong: sấp tròn, gấp cổ tay quay, gan tay dài, gấp cổ tay trụ. <strong>TK giữa</strong> (đa số cẳng tay trước + TK gian cốt trước); <strong>TK trụ</strong> (gấp cổ tay trụ + 1/2 trong gấp sâu → tổn thương gây <strong>bàn tay vuốt trụ</strong>); <strong>TK quay sâu</strong> (cánh tay quay, duỗi cổ tay quay dài/ngắn, duỗi các ngón).</li>
+            <li><strong>Cung ĐM gan tay:</strong> <strong>nông</strong> = ĐM trụ + nhánh gan tay nông ĐM quay; <strong>sâu</strong> = ĐM quay + nhánh gan tay sâu ĐM trụ.</li>
+          </ul>
+        </div>
+
+        <div class="guide-block">
+          <h3>3. Cơ &amp; Mạch–TK Chi dưới</h3>
+          <ul class="guide-list">
+            <li><strong>Vùng mông:</strong> <strong>cơ hình lê</strong> là mốc tìm bó mạch–TK mông. Cơ <strong>mông lớn</strong> (dạng &amp; duỗi đùi) do <strong>TK mông dưới</strong>; cơ <strong>mông nhỡ, mông bé, căng mạc đùi</strong> do <strong>TK mông trên</strong>. Nhóm sâu KHÔNG gồm mông bé; nguyên ủy mông lớn KHÔNG có hố chậu.</li>
+            <li><strong>Vùng đùi:</strong> trước (tứ đầu đùi, may, thắt lưng–chậu); trong (3 cơ khép + cơ thon → <strong>TK bịt</strong>); sau (nhị đầu đùi, bán gân, bán màng → <strong>TK ngồi</strong>, cấp máu bởi <strong>ĐM đùi sâu</strong>).</li>
+            <li><strong>Cẳng chân:</strong> trước (chày trước, duỗi các ngón dài, duỗi ngón cái dài → <strong>TK mác sâu</strong>); ngoài (mác dài, ngắn → <strong>TK mác nông</strong>); sau (bụng chân, dép, chày sau, gấp các ngón dài, gấp ngón cái dài → <strong>TK chày</strong>).</li>
+          </ul>
+        </div>
+
+        <div class="guide-cta">
+          <button type="button" class="btn btn-accent" data-jump-mcq="answered:2">
+            <span>Luyện ngay 108 câu Phần 2</span>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </button>
+        </div>
+      </article>
+
+      <article class="card guide-card" data-guide-section="3">
+        <div class="guide-head">
+          <div>
+            <h2>Chặng 3 — Đầu–Mặt–Cổ &amp; Dấu hiệu Liệt TK</h2>
+            <p class="guide-sub">Các bảng tủ lý thuyết Bài 8–12 &amp; bẫy lâm sàng hay gặp nhất</p>
+          </div>
+          <span class="badge badge-id">Tổng hợp · 12 bài</span>
+        </div>
+
+        <div class="guide-block">
+          <h3>1. Chi phối Lưỡi &amp; Tuyến nước bọt</h3>
+          <ul class="guide-list">
+            <li><strong>Lưỡi:</strong> vận động → <strong>TK XII</strong>; cảm giác chung 2/3 trước → <strong>TK V3</strong>; vị giác 2/3 trước → <strong>TK VII</strong> (thừng nhĩ); cảm giác &amp; vị giác 1/3 sau → <strong>TK IX</strong>.</li>
+            <li><strong>Ống tuyến nước bọt:</strong> <strong>Stenon</strong> (mang tai) đổ đối diện răng cối lớn thứ 2 hàm trên; <strong>Wharton</strong> (dưới hàm) đổ ở cục dưới lưỡi.</li>
+          </ul>
+        </div>
+
+        <div class="guide-block">
+          <h3>2. Mũi – Xoang – Thanh quản – Mắt – Tai</h3>
+          <ul class="guide-list">
+            <li><strong>Lỗ đổ xoang:</strong> <strong>ngách mũi giữa</strong> (xoang trán, hàm trên, sàng trước/giữa); <strong>ngách mũi trên</strong> (sàng sau); <strong>ngách bướm–sàng</strong> (xoang bướm); <strong>ngách mũi dưới</strong> (ống lệ–mũi). Điểm chảy máu mũi hay gặp: <strong>điểm mạch Kiesselbach</strong>.</li>
+            <li><strong>Cơ thanh quản:</strong> chỉ <strong>cơ nhẫn–giáp</strong> do nhánh ngoài TK thanh quản trên; tất cả cơ nội tại còn lại do <strong>TK thanh quản quặt ngược</strong> (dễ tổn thương khi mổ tuyến giáp).</li>
+            <li><strong>6 cơ vận nhãn (<code>LR6 SO4 R3</code>):</strong> thẳng ngoài (<strong>VI</strong>), chéo trên (<strong>IV</strong>), còn lại (<strong>III</strong>). Liệt III → sụp mi + giãn đồng tử + mắt lác ngoài xuống dưới.</li>
+            <li><strong>Tai giữa:</strong> 3 xương con từ ngoài vào: <strong>búa → đe → bàn đạp</strong>; dây <strong>thừng nhĩ (VII)</strong> đi qua hòm nhĩ.</li>
+          </ul>
+        </div>
+
+        <div class="guide-block">
+          <h3>3. Bảng 6 dấu hiệu liệt TK kinh điển</h3>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>Vị trí tổn thương</th><th>Dây TK</th><th>Dấu hiệu lâm sàng</th></tr></thead>
+              <tbody>
+                <tr><td>Cổ phẫu thuật xương cánh tay</td><td><strong>TK nách</strong></td><td>Bẹt vùng vai (teo cơ delta), yếu dạng vai</td></tr>
+                <tr><td>Rãnh TK quay (1/3 giữa thân)</td><td><strong>TK quay</strong></td><td><strong>Bàn tay rủ</strong> (mất duỗi cổ tay &amp; ngón)</td></tr>
+                <tr><td>Hội chứng ống cổ tay</td><td><strong>TK giữa</strong></td><td><strong>Bàn tay khỉ</strong>, tê 3,5 ngón ngoài gan tay</td></tr>
+                <tr><td>Mỏm trên lồi cầu trong / kênh Guyon</td><td><strong>TK trụ</strong></td><td><strong>Bàn tay vuốt trụ</strong>, tê 1,5 ngón trong</td></tr>
+                <tr><td>Tiêm mông sai / yếu mông nhỡ–bé</td><td><strong>TK mông trên</strong></td><td>Dấu <strong>Trendelenburg</strong> (sụp chậu bên lành)</td></tr>
+                <tr><td>Gãy cổ xương mác</td><td><strong>TK mác chung</strong></td><td><strong>Bàn chân rủ</strong> / dáng đi bước cao</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="guide-cta">
+          <button type="button" class="btn" id="guide-to-ospe">Luyện 41 thẻ OSPE</button>
+          <button type="button" class="btn btn-accent" data-jump-mcq="practice:all">
+            <span>Luyện 210 câu tự luyện (Phần 3–8)</span>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </button>
+        </div>
+      </article>
     </section>
   </main>
 </div>
@@ -1091,10 +1366,10 @@ function setProgress(barId, wrapId, current, total) {
 }
 
 function switchTab(tab, moveFocus) {
-  const valid = ["ospe", "mcq", "fdi"].includes(tab) ? tab : "ospe";
+  const valid = ["ospe", "mcq", "fdi", "guide"].includes(tab) ? tab : "ospe";
   state.ui.tab = valid;
   saveState();
-  ["ospe", "mcq", "fdi"].forEach(id => {
+  ["ospe", "mcq", "fdi", "guide"].forEach(id => {
     const active = valid === id;
     const tabEl = document.getElementById("tab-" + id);
     const viewEl = document.getElementById("view-" + id);
@@ -1867,7 +2142,7 @@ document.getElementById("btn-theme").addEventListener("click", () => {
   saveState();
 });
 
-const tabIds = ["ospe", "mcq", "fdi"];
+const tabIds = ["ospe", "mcq", "fdi", "guide"];
 document.querySelector('[role="tablist"]').addEventListener("keydown", e => {
   const idx = tabIds.indexOf(state.ui.tab);
   if (e.key === "ArrowRight") {
@@ -1888,6 +2163,39 @@ document.querySelector('[role="tablist"]').addEventListener("keydown", e => {
 document.getElementById("tab-ospe").addEventListener("click", () => switchTab("ospe"));
 document.getElementById("tab-mcq").addEventListener("click", () => switchTab("mcq"));
 document.getElementById("tab-fdi").addEventListener("click", () => switchTab("fdi"));
+document.getElementById("tab-guide").addEventListener("click", () => switchTab("guide"));
+
+document.querySelectorAll("#guide-filters button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const target = btn.dataset.guide;
+    document.querySelectorAll("#guide-filters button").forEach(b => {
+      const active = b === btn;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-pressed", String(active));
+    });
+    document.querySelectorAll("[data-guide-section]").forEach(sec => {
+      sec.classList.toggle("hidden", target !== "all" && sec.dataset.guideSection !== target);
+    });
+  });
+});
+
+document.querySelectorAll("[data-jump-mcq]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const [mode, part] = btn.dataset.jumpMcq.split(":");
+    state.ui.mcqMode = mode;
+    state.ui.mcqPart = part;
+    mcqOnlyFlagged = false;
+    saveState();
+    buildMcqDeck(false);
+    switchTab("mcq");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+});
+
+document.getElementById("guide-to-ospe").addEventListener("click", () => {
+  switchTab("ospe");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
 document.getElementById("fdi-next").addEventListener("click", nextFdiQuestion);
 document.getElementById("fdi-reset-stats").addEventListener("click", () => {
   state.fdiStats = { ok: 0, bad: 0, streak: 0 };
@@ -2006,7 +2314,7 @@ if (!MCQ_MODES.some(m => m.id === state.ui.mcqMode)) state.ui.mcqMode = "answere
 if (!FDI_MODES.some(m => m.id === state.ui.fdiMode)) state.ui.fdiMode = "locate";
 if (!FDI_FILTERS.some(f => f.id === state.ui.fdiFilter)) state.ui.fdiFilter = "all";
 applyTheme(state.ui.theme);
-switchTab(["ospe", "mcq", "fdi"].includes(state.ui.tab) ? state.ui.tab : "ospe");
+switchTab(["ospe", "mcq", "fdi", "guide"].includes(state.ui.tab) ? state.ui.tab : "ospe");
 buildOspeDeck(false);
 buildMcqDeck(false);
 nextFdiQuestion();
