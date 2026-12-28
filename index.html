@@ -1,686 +1,949 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="dark light">
 <title>Giải Phẫu I — Quiz Active Recall</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script>
+try {
+  const saved = JSON.parse(localStorage.getItem("gp1_active_recall_v1") || "{}");
+  document.documentElement.dataset.theme = saved && saved.ui && saved.ui.theme === "light" ? "light" : "dark";
+} catch (e) {
+  document.documentElement.dataset.theme = "dark";
+}
+</script>
 <style>
+  /* =========================================================
+     Layer 1: Primitive Design Tokens
+     ========================================================= */
   :root {
-    --bg: #0d1117;
-    --surface: #161b22;
-    --surface-2: #21262d;
-    --border: #30363d;
-    --text: #e6edf3;
-    --muted: #8b949e;
-    --accent: #58a6ff;
-    --accent-soft: rgba(88, 166, 255, 0.14);
-    --green: #3fb950;
-    --green-soft: rgba(63, 185, 80, 0.15);
-    --red: #f85149;
-    --red-soft: rgba(248, 81, 73, 0.15);
-    --amber: #d29922;
-    --amber-soft: rgba(210, 153, 34, 0.16);
-    --radius: 12px;
+    --font-sans: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-8: 32px;
+
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-pill: 999px;
+
+    --dur-fast: 140ms;
+    --dur-med: 220ms;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+    --raw-cyan-400: #38BDF8;
+    --raw-cyan-600: #0891B2;
+    --raw-sky-700: #0369A1;
+    --raw-emerald-400: #34D399;
+    --raw-emerald-700: #047857;
+    --raw-red-400: #F87171;
+    --raw-red-700: #B91C1C;
+    --raw-amber-400: #FBBF24;
+    --raw-amber-700: #B45309;
   }
 
-  * { box-sizing: border-box; }
+  /* =========================================================
+     Layer 2: Semantic Theme Tokens (Dark Studio Default)
+     ========================================================= */
+  :root,
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --bg-canvas: #0B111A;
+    --bg-surface: #121B28;
+    --bg-elevated: #192536;
+    --bg-hover: #213148;
+    --bg-track: #0E1622;
+    --border-subtle: #24344B;
+    --border-strong: #557196;
+
+    --text-primary: #F1F5F9;
+    --text-secondary: #B4C3D8;
+    --text-muted: #8EA1BC;
+
+    --accent: var(--raw-cyan-400);
+    --accent-fill: var(--raw-cyan-400);
+    --accent-soft: rgba(56, 189, 248, 0.14);
+    --accent-border: rgba(56, 189, 248, 0.55);
+    --accent-on-solid: #08101A;
+
+    --success: var(--raw-emerald-400);
+    --success-soft: rgba(52, 211, 153, 0.14);
+    --success-border: rgba(52, 211, 153, 0.58);
+    --success-on-solid: #052016;
+
+    --danger: var(--raw-red-400);
+    --danger-soft: rgba(248, 113, 113, 0.15);
+    --danger-border: rgba(248, 113, 113, 0.6);
+    --danger-on-solid: #2B0707;
+
+    --warning: var(--raw-amber-400);
+    --warning-soft: rgba(251, 191, 36, 0.15);
+    --warning-border: rgba(251, 191, 36, 0.58);
+
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.22);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+
+    --tooth-fill: #1A2637;
+    --tooth-stroke: #5A7396;
+    --tooth-label: #F1F5F9;
+    --svg-guide: #2F435E;
+    --svg-heading: #94A8C2;
+    --svg-badge-perm-bg: rgba(56, 189, 248, 0.14);
+    --svg-badge-perm-fg: #7DD3FC;
+    --svg-badge-perm-stroke: rgba(56, 189, 248, 0.6);
+    --svg-badge-prim-bg: rgba(251, 191, 36, 0.15);
+    --svg-badge-prim-fg: #FCD34D;
+    --svg-badge-prim-stroke: rgba(251, 191, 36, 0.6);
+  }
+
+  /* Surgical Paper Light Theme */
+  [data-theme="light"] {
+    color-scheme: light;
+    --bg-canvas: #F3F6FA;
+    --bg-surface: #FFFFFF;
+    --bg-elevated: #F8FAFC;
+    --bg-hover: #EDF2F7;
+    --bg-track: #E6ECF3;
+    --border-subtle: #D5DFE9;
+    --border-strong: #7B8EA3;
+
+    --text-primary: #0F172A;
+    --text-secondary: #334155;
+    --text-muted: #475569;
+
+    --accent: var(--raw-sky-700);
+    --accent-fill: var(--raw-cyan-600);
+    --accent-soft: rgba(3, 105, 161, 0.10);
+    --accent-border: rgba(3, 105, 161, 0.45);
+    --accent-on-solid: #FFFFFF;
+
+    --success: var(--raw-emerald-700);
+    --success-soft: rgba(4, 120, 87, 0.10);
+    --success-border: rgba(4, 120, 87, 0.55);
+    --success-on-solid: #FFFFFF;
+
+    --danger: var(--raw-red-700);
+    --danger-soft: rgba(185, 28, 28, 0.09);
+    --danger-border: rgba(185, 28, 28, 0.55);
+    --danger-on-solid: #FFFFFF;
+
+    --warning: var(--raw-amber-700);
+    --warning-soft: rgba(180, 83, 9, 0.11);
+    --warning-border: rgba(180, 83, 9, 0.5);
+
+    --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05), 0 6px 20px rgba(15, 23, 42, 0.06);
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+
+    --tooth-fill: #FFFFFF;
+    --tooth-stroke: #64748B;
+    --tooth-label: #0F172A;
+    --svg-guide: #CBD5E1;
+    --svg-heading: #334155;
+    --svg-badge-perm-bg: rgba(3, 105, 161, 0.10);
+    --svg-badge-perm-fg: #0369A1;
+    --svg-badge-perm-stroke: rgba(3, 105, 161, 0.45);
+    --svg-badge-prim-bg: rgba(180, 83, 9, 0.10);
+    --svg-badge-prim-fg: #92400E;
+    --svg-badge-prim-stroke: rgba(180, 83, 9, 0.45);
+  }
+
+  /* =========================================================
+     Layer 3: Component Tokens & Base Reset
+     ========================================================= */
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-padding-top: 72px; }
 
   html, body {
     margin: 0;
     padding: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 16px;
     line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
   }
 
-  .app {
-    max-width: 760px;
-    margin: 0 auto;
-    padding: 16px 14px 40px;
-  }
-
-  header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 14px;
-  }
-
-  .brand h1 {
-    margin: 0;
-    font-size: 1.2rem;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-  }
-
-  .brand p {
-    margin: 2px 0 0;
-    font-size: 0.82rem;
-    color: var(--muted);
-  }
-
-  .btn, .pill, .tab {
-    appearance: none;
-    border: 1px solid var(--border);
-    background: var(--surface-2);
-    color: var(--text);
-    border-radius: 10px;
-    padding: 9px 13px;
-    min-height: 44px;
-    font: inherit;
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: var(--space-2);
+    z-index: 100;
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--accent);
+    color: var(--accent-on-solid);
+    font-weight: 600;
     font-size: 0.9rem;
-    font-weight: 500;
-    cursor: pointer;
-    transition: border-color 0.15s, background 0.15s, color 0.15s;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
+    text-decoration: none;
+  }
+  .skip-link:focus {
+    left: var(--space-4);
+    outline: 2px solid var(--text-primary);
+    outline-offset: 2px;
   }
 
-  .btn:hover, .pill:hover, .tab:hover {
-    border-color: var(--muted);
+  .icon { width: 16px; height: 16px; flex-shrink: 0; display: inline-block; vertical-align: middle; }
+  .icon-lg { width: 18px; height: 18px; }
+
+  .app {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: var(--space-5) var(--space-4) var(--space-8);
   }
 
-  .btn:focus-visible, .pill:focus-visible, .tab:focus-visible,
-  select:focus-visible, input:focus-visible, .opt:focus-visible, .flashcard:focus-visible {
+  button:focus-visible,
+  select:focus-visible,
+  input:focus-visible,
+  .flashcard:focus-visible,
+  .tooth:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
 
-  .btn:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
+  /* ---------- Header / Topbar ---------- */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-bottom: var(--space-4);
+    margin-bottom: var(--space-4);
+    border-bottom: 1px solid var(--border-subtle);
   }
 
+  .brand { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+  .brand-mark {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-md);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .brand-copy { min-width: 0; }
+  .brand h1 {
+    margin: 0;
+    font-size: 1.18rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    color: var(--text-primary);
+  }
+  .brand p {
+    margin: 2px 0 0;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .topbar-actions { display: flex; align-items: center; gap: var(--space-2); flex-shrink: 0; }
+
+  /* ---------- Buttons & Pills ---------- */
+  .btn, .pill {
+    appearance: none;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    border-radius: var(--radius-md);
+    padding: 9px 14px;
+    min-height: 44px;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    transition: border-color var(--dur-fast) var(--ease-out),
+                background var(--dur-fast) var(--ease-out),
+                color var(--dur-fast) var(--ease-out);
+  }
+  .btn:hover:not(:disabled), .pill:hover:not(:disabled) {
+    background: var(--bg-hover);
+    border-color: var(--accent);
+  }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-compact { min-height: 40px; padding: 7px 12px; font-size: 0.82rem; }
   .btn-ghost {
     background: transparent;
-    color: var(--muted);
+    border-color: var(--border-subtle);
+    color: var(--text-secondary);
+    min-height: 40px;
+    padding: 6px 12px;
     font-size: 0.82rem;
-    min-height: 36px;
-    padding: 6px 10px;
   }
-
+  .btn-ghost:hover:not(:disabled) {
+    color: var(--text-primary);
+    background: var(--bg-elevated);
+    border-color: var(--border-strong);
+  }
   .btn-accent {
     background: var(--accent-soft);
-    border-color: var(--accent);
+    border-color: var(--accent-border);
     color: var(--accent);
-  }
-
-  .btn-flag.active {
-    background: var(--amber-soft);
-    border-color: var(--amber);
-    color: var(--amber);
-  }
-
-  .tabs {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin-bottom: 14px;
-  }
-
-  .tab {
-    background: var(--surface);
     font-weight: 600;
   }
-
-  .tab.active {
-    background: var(--accent-soft);
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-
-  .toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-    margin-bottom: 12px;
+  .btn-accent:hover:not(:disabled) { background: var(--accent-soft); border-color: var(--accent); }
+  .btn-flag.active {
+    background: var(--warning-soft);
+    border-color: var(--warning-border);
+    color: var(--warning);
+    font-weight: 600;
   }
 
   .pill {
-    min-height: 38px;
-    padding: 6px 12px;
-    font-size: 0.85rem;
-    border-radius: 999px;
-    background: var(--surface);
+    min-height: 40px;
+    padding: 6px 13px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    border-radius: var(--radius-pill);
+    background: var(--bg-surface);
+    border-color: var(--border-subtle);
+    color: var(--text-secondary);
+    white-space: nowrap;
   }
-
+  .pill:hover:not(:disabled) {
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+    background: var(--bg-hover);
+  }
   .pill.active {
     background: var(--accent-soft);
-    border-color: var(--accent);
+    border-color: var(--accent-border);
     color: var(--accent);
+    font-weight: 600;
   }
-
   .pill.review.active {
-    background: var(--amber-soft);
-    border-color: var(--amber);
-    color: var(--amber);
+    background: var(--warning-soft);
+    border-color: var(--warning-border);
+    color: var(--warning);
+    font-weight: 600;
   }
 
-  .select-wrap {
-    flex: 1 1 240px;
-    min-width: 0;
+  /* ---------- Segmented Mode Navigation ---------- */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-1);
+    padding: var(--space-1);
+    background: var(--bg-track);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    margin-bottom: var(--space-4);
   }
+  .tab {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    border-radius: var(--radius-md);
+    padding: 10px 10px;
+    min-height: 46px;
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: background var(--dur-fast) var(--ease-out),
+                color var(--dur-fast) var(--ease-out),
+                border-color var(--dur-fast) var(--ease-out),
+                box-shadow var(--dur-fast) var(--ease-out);
+  }
+  .tab:hover { color: var(--text-primary); background: var(--bg-elevated); }
+  .tab.active {
+    background: var(--bg-surface);
+    border-color: var(--accent-border);
+    color: var(--accent);
+    box-shadow: var(--shadow-sm);
+  }
+  .tab-count {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-elevated);
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .tab.active .tab-count { background: var(--accent-soft); color: var(--accent); }
+
+  /* ---------- Filter Panel ---------- */
+  .panel-controls {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: var(--space-3);
+    margin-bottom: var(--space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  .toolbar { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+  .toolbar-divider { height: 1px; background: var(--border-subtle); margin: 2px 0; }
+  .toolbar-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; justify-content: space-between; }
+  .toolbar-group { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+  .select-wrap { flex: 1 1 240px; min-width: 0; }
 
   select, .jump-input {
     width: 100%;
-    min-height: 44px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text);
+    min-height: 42px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
     padding: 8px 12px;
     font: inherit;
-    font-size: 0.9rem;
+    font-size: 0.875rem;
+    transition: border-color var(--dur-fast) var(--ease-out);
   }
+  select:hover { border-color: var(--accent); }
 
+  /* ---------- Telemetry ---------- */
+  .telemetry { margin-bottom: var(--space-3); }
   .stats {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px 14px;
+    gap: var(--space-2) var(--space-4);
     align-items: center;
     justify-content: space-between;
-    font-size: 0.85rem;
-    color: var(--muted);
-    margin-bottom: 8px;
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+    margin-bottom: var(--space-2);
+    font-variant-numeric: tabular-nums;
   }
-
-  .stats-group {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
+  .stats-pos { font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700; color: var(--text-primary); }
+  .stats-group { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+  .stat-chip {
+    display: inline-flex;
     align-items: center;
+    gap: 5px;
+    padding: 2px 9px;
+    border-radius: var(--radius-pill);
+    font-size: 0.78rem;
+    font-weight: 600;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
   }
-
-  .stat-ok { color: var(--green); font-weight: 600; }
-  .stat-bad { color: var(--red); font-weight: 600; }
-  .stat-accent { color: var(--accent); font-weight: 600; }
-  .stat-amber { color: var(--amber); font-weight: 600; }
+  .stat-ok { color: var(--success); border-color: var(--success-border); background: var(--success-soft); }
+  .stat-bad { color: var(--danger); border-color: var(--danger-border); background: var(--danger-soft); }
+  .stat-accent { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+  .stat-amber { color: var(--warning); border-color: var(--warning-border); background: var(--warning-soft); }
 
   .progress {
     width: 100%;
-    height: 4px;
-    background: var(--surface-2);
-    border-radius: 999px;
+    height: 6px;
+    background: var(--bg-track);
+    border-radius: var(--radius-pill);
     overflow: hidden;
-    margin-bottom: 14px;
+    border: 1px solid var(--border-subtle);
   }
-
   .progress-bar {
     height: 100%;
     width: 0%;
-    background: var(--accent);
-    transition: width 0.2s ease;
+    background: var(--accent-fill);
+    border-radius: var(--radius-pill);
+    transition: width var(--dur-med) var(--ease-out);
   }
 
+  /* ---------- Study Card ---------- */
   .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 20px 18px;
-    margin-bottom: 12px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-top: 3px solid var(--accent-fill);
+    border-radius: var(--radius-lg);
+    padding: var(--space-6) var(--space-5);
+    margin-bottom: var(--space-4);
+    box-shadow: var(--shadow-card);
   }
-
   .flashcard {
     cursor: pointer;
-    min-height: 220px;
+    min-height: 248px;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: var(--space-4);
+    transition: border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
   }
+  .flashcard:hover { border-color: var(--border-strong); border-top-color: var(--accent); }
+  .flashcard.is-flipped { border-top-color: var(--success); }
 
-  .card-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .badges {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    align-items: center;
-  }
-
+  .card-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .badge {
-    font-size: 0.78rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.74rem;
     font-weight: 600;
     padding: 3px 9px;
-    border-radius: 999px;
-    background: var(--surface-2);
-    color: var(--muted);
-    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-subtle);
   }
-
-  .badge-accent {
+  .badge-id {
+    font-family: var(--font-mono);
     background: var(--accent-soft);
-    border-color: rgba(88, 166, 255, 0.35);
+    border-color: var(--accent-border);
     color: var(--accent);
+    font-variant-numeric: tabular-nums;
   }
-
-  .badge-amber {
-    background: var(--amber-soft);
-    border-color: rgba(210, 153, 34, 0.45);
-    color: var(--amber);
-  }
-
-  .badge-practice {
-    background: rgba(139, 148, 158, 0.14);
-    border-color: rgba(139, 148, 158, 0.35);
-    color: var(--text);
-  }
+  .badge-amber { background: var(--warning-soft); border-color: var(--warning-border); color: var(--warning); }
+  .badge-practice { background: var(--bg-elevated); border-color: var(--border-strong); color: var(--text-primary); }
 
   .question {
-    font-size: 1.08rem;
+    font-size: 1.14rem;
     font-weight: 600;
-    line-height: 1.5;
+    line-height: 1.55;
     margin: 0;
+    color: var(--text-primary);
+    max-width: 68ch;
   }
 
   .answer-box {
-    border-top: 1px solid var(--border);
-    padding-top: 14px;
+    border-top: 1px solid var(--border-subtle);
+    padding: var(--space-4) var(--space-4) var(--space-3);
+    margin-top: var(--space-1);
+    background: var(--bg-elevated);
+    border-left: 3px solid var(--success);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
     font-size: 0.96rem;
-    color: var(--text);
+    line-height: 1.6;
+    color: var(--text-primary);
+    animation: fadeIn var(--dur-med) var(--ease-out);
   }
-
   .answer-label {
-    font-size: 0.78rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.74rem;
     font-weight: 700;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
-    color: var(--green);
-    margin-bottom: 8px;
+    color: var(--success);
+    margin-bottom: var(--space-2);
   }
-
-  .answer-list {
-    margin: 0;
-    padding-left: 18px;
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-  }
-
-  .answer-single {
-    margin: 0;
-  }
+  .answer-list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 7px; }
+  .answer-single { margin: 0; }
 
   .flip-hint {
     margin-top: auto;
-    padding-top: 8px;
+    padding-top: var(--space-3);
+    border-top: 1px dashed var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
     font-size: 0.85rem;
     color: var(--accent);
-    font-weight: 500;
+    font-weight: 600;
   }
+  .flip-hint-left { display: inline-flex; align-items: center; gap: 6px; }
 
-  .options {
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-    margin-top: 16px;
-  }
-
+  /* ---------- MCQ Options ---------- */
+  .options { display: flex; flex-direction: column; gap: 10px; margin-top: var(--space-5); }
   .opt {
     width: 100%;
     text-align: left;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    color: var(--text);
-    padding: 12px 13px;
-    min-height: 48px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    padding: 12px 14px;
+    min-height: 52px;
     font: inherit;
     font-size: 0.95rem;
-    line-height: 1.45;
+    line-height: 1.48;
     cursor: pointer;
     display: flex;
     align-items: flex-start;
-    gap: 10px;
-    transition: border-color 0.15s, background 0.15s;
+    gap: 12px;
+    transition: border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
   }
-
-  .opt:hover:not(:disabled) {
-    border-color: var(--muted);
-  }
-
-  .opt:disabled {
-    cursor: default;
-  }
+  .opt:hover:not(:disabled) { border-color: var(--accent); background: var(--bg-hover); }
+  .opt:disabled { cursor: default; }
 
   .opt-key {
-    flex: 0 0 26px;
-    height: 26px;
-    border-radius: 7px;
-    background: var(--surface);
-    border: 1px solid var(--border);
+    font-family: var(--font-mono);
+    flex: 0 0 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     font-weight: 700;
-    font-size: 0.82rem;
-    color: var(--muted);
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    transition: background var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast);
   }
+  .opt-text { flex: 1 1 auto; min-width: 0; padding-top: 2px; }
+  .opt-status { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; margin-top: 2px; }
 
-  .opt.correct {
-    background: var(--green-soft);
-    border-color: var(--green);
-  }
-  .opt.correct .opt-key {
-    background: var(--green);
-    border-color: var(--green);
-    color: #0d1117;
-  }
+  .opt.correct { background: var(--success-soft); border-color: var(--success); }
+  .opt.correct .opt-key { background: var(--success); border-color: var(--success); color: var(--success-on-solid); }
+  .opt.correct .opt-status { color: var(--success); }
 
-  .opt.wrong {
-    background: var(--red-soft);
-    border-color: var(--red);
-  }
-  .opt.wrong .opt-key {
-    background: var(--red);
-    border-color: var(--red);
-    color: #0d1117;
-  }
+  .opt.wrong { background: var(--danger-soft); border-color: var(--danger); }
+  .opt.wrong .opt-key { background: var(--danger); border-color: var(--danger); color: var(--danger-on-solid); }
+  .opt.wrong .opt-status { color: var(--danger); }
 
-  .opt.selected {
-    background: var(--accent-soft);
-    border-color: var(--accent);
-  }
-  .opt.selected .opt-key {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #0d1117;
-  }
+  .opt.selected { background: var(--accent-soft); border-color: var(--accent); }
+  .opt.selected .opt-key { background: var(--accent); border-color: var(--accent); color: var(--accent-on-solid); }
+  .opt.selected .opt-status { color: var(--accent); }
 
+  /* ---------- Feedback Callout ---------- */
   .feedback {
-    margin-top: 12px;
-    padding: 10px 12px;
-    border-radius: 10px;
-    font-size: 0.88rem;
-    border: 1px solid var(--border);
-    background: var(--bg);
+    margin-top: var(--space-4);
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    font-size: 0.9rem;
+    border: 1px solid var(--border-subtle);
+    border-left-width: 4px;
+    background: var(--bg-elevated);
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    animation: fadeIn var(--dur-med) var(--ease-out);
   }
-  .feedback.ok { border-color: rgba(63, 185, 80, 0.5); color: var(--green); }
-  .feedback.bad { border-color: rgba(248, 81, 73, 0.5); color: var(--red); }
-  .feedback.info { border-color: rgba(88, 166, 255, 0.45); color: var(--accent); }
-  .feedback-note { margin-top: 4px; color: var(--text); }
+  .feedback-body { flex: 1 1 auto; min-width: 0; }
+  .feedback.ok { border-color: var(--success-border); border-left-color: var(--success); color: var(--success); background: var(--success-soft); }
+  .feedback.bad { border-color: var(--danger-border); border-left-color: var(--danger); color: var(--danger); background: var(--danger-soft); }
+  .feedback.info { border-color: var(--accent-border); border-left-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .feedback-title { font-weight: 700; }
+  .feedback-note { margin-top: 4px; color: var(--text-primary); font-size: 0.88rem; }
 
-  .controls {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    gap: 8px;
-    align-items: center;
-  }
-
+  /* ---------- Navigation Controls ---------- */
+  .controls { display: grid; grid-template-columns: minmax(110px, auto) 1fr minmax(110px, auto); gap: var(--space-2); align-items: center; }
   .jump-row {
-    margin-top: 10px;
+    margin-top: var(--space-3);
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--space-2);
     font-size: 0.8rem;
-    color: var(--muted);
+    color: var(--text-muted);
   }
-
-  .jump-box {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+  .kbd-hint { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  kbd {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    color: var(--text-secondary);
+    box-shadow: 0 1px 0 var(--border-subtle);
   }
-
-  .jump-input {
-    width: 72px;
-    min-height: 36px;
-    padding: 4px 8px;
-    text-align: center;
-    font-size: 0.85rem;
-  }
-
-  .empty {
-    text-align: center;
-    padding: 36px 18px;
-    color: var(--muted);
-  }
-
+  .jump-box { display: inline-flex; align-items: center; gap: var(--space-2); font-size: 0.82rem; color: var(--text-secondary); }
+  .jump-input { width: 72px; min-height: 38px; padding: 4px 8px; text-align: center; font-family: var(--font-mono); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+  .empty { text-align: center; padding: 44px 20px; color: var(--text-muted); font-size: 0.94rem; }
   .hidden { display: none !important; }
 
-  /* ---------- FDI Tooth Mode ---------- */
-  .fdi-prompt {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-
-  .fdi-prompt-text {
-    margin: 0;
-    font-size: 0.98rem;
-    font-weight: 600;
-    color: var(--text);
-  }
-
+  /* ---------- FDI Dental Arch Mode ---------- */
+  .fdi-prompt { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-2); margin-bottom: var(--space-3); }
+  .fdi-prompt-text { margin: 0; font-size: 1rem; font-weight: 600; color: var(--text-primary); }
   .fdi-code-pill {
+    font-family: var(--font-mono);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 78px;
-    padding: 6px 18px;
-    border-radius: 999px;
+    min-width: 88px;
+    padding: 8px 22px;
+    border-radius: var(--radius-pill);
     background: var(--accent-soft);
-    border: 1.5px solid var(--accent);
+    border: 2px solid var(--accent);
     color: var(--accent);
-    font-size: 1.6rem;
-    font-weight: 800;
+    font-size: 1.75rem;
+    font-weight: 700;
     line-height: 1.1;
     font-variant-numeric: tabular-nums;
   }
-
   .fdi-arch-wrap {
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 8px;
-    margin: 8px 0 12px;
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: var(--space-2);
+    margin: var(--space-2) 0 var(--space-3);
   }
+  .fdi-svg { width: 100%; height: auto; display: block; user-select: none; -webkit-user-select: none; }
+  .svg-guide { stroke: var(--svg-guide); stroke-width: 1.5; stroke-dasharray: 5 5; }
+  .svg-heading { fill: var(--svg-heading); font-family: var(--font-sans); font-size: 12px; font-weight: 700; text-anchor: middle; letter-spacing: 0.06em; }
+  .svg-badge-perm-rect { fill: var(--svg-badge-perm-bg); stroke: var(--svg-badge-perm-stroke); stroke-width: 1.25; }
+  .svg-badge-perm-text { fill: var(--svg-badge-perm-fg); font-family: var(--font-sans); font-size: 11px; font-weight: 700; }
+  .svg-badge-prim-rect { fill: var(--svg-badge-prim-bg); stroke: var(--svg-badge-prim-stroke); stroke-width: 1.25; }
+  .svg-badge-prim-text { fill: var(--svg-badge-prim-fg); font-family: var(--font-sans); font-size: 11px; font-weight: 700; }
 
-  .fdi-svg {
-    width: 100%;
-    height: auto;
-    display: block;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-
-  .tooth {
-    cursor: pointer;
-    outline: none;
-  }
-
-  .tooth-shape {
-    fill: #21262d;
-    stroke: #484f58;
-    stroke-width: 1.8;
-    transition: fill 0.15s, stroke 0.15s;
-  }
-
-  .tooth-label {
-    fill: #e6edf3;
-    font-size: 11px;
-    font-weight: 700;
-    text-anchor: middle;
-    dominant-baseline: central;
-    pointer-events: none;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .tooth.interactive:hover .tooth-shape {
-    fill: rgba(88, 166, 255, 0.22);
-    stroke: #58a6ff;
-  }
-
-  .tooth.target .tooth-shape {
-    fill: rgba(88, 166, 255, 0.28);
-    stroke: #58a6ff;
-    stroke-width: 2.8;
-  }
-
-  .tooth.correct .tooth-shape {
-    fill: rgba(63, 185, 80, 0.30);
-    stroke: #3fb950;
-    stroke-width: 2.8;
-  }
-
-  .tooth.wrong .tooth-shape {
-    fill: rgba(248, 81, 73, 0.30);
-    stroke: #f85149;
-    stroke-width: 2.8;
-  }
-
+  .tooth { cursor: pointer; outline: none; }
+  .tooth-shape { fill: var(--tooth-fill); stroke: var(--tooth-stroke); stroke-width: 1.8; transition: fill var(--dur-fast) var(--ease-out), stroke var(--dur-fast) var(--ease-out); }
+  .tooth-label { fill: var(--tooth-label); font-family: var(--font-mono); font-size: 11px; font-weight: 700; text-anchor: middle; dominant-baseline: central; pointer-events: none; font-variant-numeric: tabular-nums; }
+  .tooth.interactive:hover .tooth-shape { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2.4; }
+  .tooth.target .tooth-shape { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2.8; animation: toothPulse 1.8s ease-in-out infinite; }
+  .tooth.correct .tooth-shape { fill: var(--success-soft); stroke: var(--success); stroke-width: 2.8; }
+  .tooth.wrong .tooth-shape { fill: var(--danger-soft); stroke: var(--danger); stroke-width: 2.8; }
   .tooth.locked { cursor: default; }
+  .tooth:focus-visible .tooth-shape { stroke: var(--accent); stroke-width: 3; }
 
-  .tooth:focus-visible .tooth-shape {
-    stroke: #58a6ff;
-    stroke-width: 3;
+  .fdi-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: var(--space-3); }
+  .fdi-choice { justify-content: center; align-items: center; font-family: var(--font-mono); font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .fdi-choice .opt-text { flex: 0 1 auto; padding-top: 0; }
+  .fdi-actions { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); margin-top: var(--space-3); }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(3px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes toothPulse {
+    0%, 100% { stroke-opacity: 1; }
+    50% { stroke-opacity: 0.52; }
   }
 
-  .fdi-choices {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 9px;
-    margin-top: 12px;
-  }
-
-  .fdi-choice {
-    justify-content: center;
-    align-items: center;
-    font-size: 1.15rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .fdi-actions {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    margin-top: 10px;
-  }
-
-  @media (max-width: 520px) {
-    .app { padding: 12px 10px 32px; }
-    .card { padding: 16px 14px; }
-    .question { font-size: 1rem; }
-    .tab { font-size: 0.82rem; padding: 8px 6px; }
+  /* ---------- Responsive Breakpoints ---------- */
+  @media (max-width: 640px) {
+    .app { padding: var(--space-3) var(--space-3) var(--space-6); }
+    .topbar { flex-wrap: wrap; padding-bottom: var(--space-3); margin-bottom: var(--space-3); }
+    .brand h1 { font-size: 1.05rem; }
+    .brand p { font-size: 0.75rem; }
+    .topbar-actions { width: 100%; justify-content: flex-end; }
+    .tabs { gap: 4px; }
+    .tab { flex-direction: column; gap: 3px; padding: 8px 4px; font-size: 0.78rem; min-height: 54px; }
+    .tab-count { display: none; }
+    .panel-controls { padding: var(--space-2); }
+    .card { padding: var(--space-4) var(--space-3); }
+    .question { font-size: 1.02rem; }
     .controls { grid-template-columns: 1fr 1fr; }
     .controls .btn-flag { grid-column: 1 / -1; order: -1; }
+    .fdi-choices { grid-template-columns: 1fr 1fr; }
     .fdi-actions .btn { width: 100%; }
     .kbd-hint { display: none; }
+  }
+
+  /* ---------- Reduced Motion ---------- */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
+
 <div class="app">
-  <header>
+  <header class="topbar">
     <div class="brand">
-      <h1>Giải Phẫu I — Active Recall</h1>
-      <p>41 OSPE Flashcard · 187 MCQ có đáp án · 210 MCQ tự luyện · 52 Răng FDI</p>
+      <div class="brand-mark" aria-hidden="true">
+        <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v18"/>
+          <path d="M8 7h8"/>
+          <path d="M7 11h10"/>
+          <path d="M8 15h8"/>
+          <circle cx="12" cy="3" r="1"/>
+        </svg>
+      </div>
+      <div class="brand-copy">
+        <h1>Giải Phẫu I — Active Recall</h1>
+        <p>41 OSPE Flashcard · 187 MCQ có đáp án · 210 MCQ tự luyện · 52 Răng FDI</p>
+      </div>
     </div>
-    <button type="button" class="btn btn-ghost" id="btn-reset-all" title="Xóa toàn bộ tiến độ lưu trên máy">Xóa tiến độ</button>
+    <div class="topbar-actions">
+      <button type="button" class="btn btn-compact" id="btn-theme" aria-pressed="false" aria-label="Chuyển đổi giao diện sáng và tối">
+        <span id="btn-theme-icon" aria-hidden="true"></span>
+        <span id="btn-theme-label">Sáng</span>
+      </button>
+      <button type="button" class="btn btn-ghost" id="btn-reset-all" title="Xóa toàn bộ tiến độ lưu trên máy">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+          <path d="M3 3v5h5"/>
+        </svg>
+        <span>Xóa tiến độ</span>
+      </button>
+    </div>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="Chế độ ôn tập">
-    <button type="button" role="tab" class="tab" id="tab-ospe" aria-selected="true">OSPE Flashcard (41)</button>
-    <button type="button" role="tab" class="tab" id="tab-mcq" aria-selected="false">MCQ Trắc nghiệm (397)</button>
-    <button type="button" role="tab" class="tab" id="tab-fdi" aria-selected="false">🦷 Đánh số răng (FDI)</button>
+    <button type="button" role="tab" class="tab" id="tab-ospe" aria-controls="view-ospe" aria-selected="true" tabindex="0">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="5" width="18" height="14" rx="2"/>
+        <path d="M7 10h10M7 14h6"/>
+      </svg>
+      <span>OSPE Flashcard</span>
+      <span class="tab-count">41</span>
+    </button>
+    <button type="button" role="tab" class="tab" id="tab-mcq" aria-controls="view-mcq" aria-selected="false" tabindex="-1">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 6h11M9 12h11M9 18h11"/>
+        <path d="m4 6 1 1 2-2M4 12h.01M4 18h.01"/>
+      </svg>
+      <span>MCQ Trắc nghiệm</span>
+      <span class="tab-count">397</span>
+    </button>
+    <button type="button" role="tab" class="tab" id="tab-fdi" aria-controls="view-fdi" aria-selected="false" tabindex="-1">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M7 4c2.5-1 3.5 0 5 0s2.5-1 5 0c2 1 2.5 3.5 1.5 6.5l-1.3 4.8c-.4 1.6-1 4.7-2.2 4.7-1.1 0-1.2-3-3-3s-1.9 3-3 3c-1.2 0-1.8-3.1-2.2-4.7L5.5 10.5C4.5 7.5 5 5 7 4z"/>
+      </svg>
+      <span>Đánh số răng FDI</span>
+      <span class="tab-count">52</span>
+    </button>
   </nav>
 
-  <section id="view-ospe" aria-labelledby="tab-ospe">
-    <div class="toolbar" id="ospe-regions"></div>
-    <div class="toolbar">
-      <button type="button" class="pill review" id="ospe-filter-flag">Cần xem lại (0)</button>
-      <button type="button" class="btn" id="ospe-shuffle">Xáo trộn</button>
-      <button type="button" class="btn btn-ghost hidden" id="ospe-unshuffle">Thứ tự gốc</button>
-    </div>
-    <div class="stats">
-      <span id="ospe-pos">0 / 0</span>
-      <span id="ospe-status"></span>
-    </div>
-    <div class="progress"><div class="progress-bar" id="ospe-progress"></div></div>
-
-    <div id="ospe-stage"></div>
-
-    <div class="controls" id="ospe-controls">
-      <button type="button" class="btn" id="ospe-prev">← Trước</button>
-      <button type="button" class="btn btn-flag" id="ospe-flag">Chưa thuộc / Cần xem lại</button>
-      <button type="button" class="btn" id="ospe-next">Sau →</button>
-    </div>
-    <div class="jump-row">
-      <span class="kbd-hint">Phím tắt: Space/Enter lật thẻ · ←/→ chuyển câu · F đánh dấu xem lại</span>
-      <button type="button" class="btn btn-accent" id="ospe-flip-btn" style="min-height:36px;padding:6px 12px;font-size:0.84rem;">Lật xem đáp án</button>
-    </div>
-  </section>
-
-  <section id="view-mcq" class="hidden" aria-labelledby="tab-mcq">
-    <div class="toolbar" id="mcq-modes"></div>
-    <div class="toolbar">
-      <div class="select-wrap">
-        <select id="mcq-part" aria-label="Lọc theo chuyên đề"></select>
+  <main id="main-content">
+    <section id="view-ospe" role="tabpanel" aria-labelledby="tab-ospe">
+      <div class="panel-controls">
+        <div class="toolbar" id="ospe-regions"></div>
+        <div class="toolbar-divider"></div>
+        <div class="toolbar-actions">
+          <button type="button" class="pill review" id="ospe-filter-flag" aria-pressed="false">Cần xem lại (0)</button>
+          <div class="toolbar-group">
+            <button type="button" class="btn btn-compact" id="ospe-shuffle">Xáo trộn</button>
+            <button type="button" class="btn btn-ghost hidden" id="ospe-unshuffle">Thứ tự gốc</button>
+          </div>
+        </div>
       </div>
-      <button type="button" class="pill review" id="mcq-filter-flag">Cần xem lại (0)</button>
-      <button type="button" class="btn" id="mcq-shuffle">Xáo trộn</button>
-      <button type="button" class="btn btn-ghost hidden" id="mcq-unshuffle">Thứ tự gốc</button>
-      <button type="button" class="btn btn-ghost" id="mcq-reset-ans">Làm lại MCQ</button>
-    </div>
 
-    <div class="stats">
-      <span id="mcq-pos">0 / 0</span>
-      <div class="stats-group" id="mcq-score"></div>
-    </div>
-    <div class="progress"><div class="progress-bar" id="mcq-progress"></div></div>
+      <div class="telemetry">
+        <div class="stats">
+          <span class="stats-pos" id="ospe-pos">0 / 0</span>
+          <div class="stats-group" id="ospe-status"></div>
+        </div>
+        <div class="progress" id="ospe-progress-wrap" role="progressbar" aria-label="Tiến độ OSPE" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="progress-bar" id="ospe-progress"></div>
+        </div>
+      </div>
 
-    <div id="mcq-stage"></div>
+      <div id="ospe-stage"></div>
 
-    <div class="controls" id="mcq-controls">
-      <button type="button" class="btn" id="mcq-prev">← Trước</button>
-      <button type="button" class="btn btn-flag" id="mcq-flag">Chưa thuộc / Cần xem lại</button>
-      <button type="button" class="btn" id="mcq-next">Sau →</button>
-    </div>
-    <div class="jump-row">
-      <span class="kbd-hint">Phím tắt: A/B/C/D chọn đáp án · ←/→ chuyển câu · F đánh dấu xem lại</span>
-      <label class="jump-box" for="mcq-jump">
-        <span>Đi tới vị trí:</span>
-        <input type="number" min="1" id="mcq-jump" class="jump-input" aria-label="Đi tới câu số">
-      </label>
-    </div>
-  </section>
+      <div class="controls" id="ospe-controls">
+        <button type="button" class="btn" id="ospe-prev">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6 6-6-6 6-6"/></svg>
+          <span>Trước</span>
+        </button>
+        <button type="button" class="btn btn-flag" id="ospe-flag" aria-pressed="false">Chưa thuộc / Cần xem lại</button>
+        <button type="button" class="btn" id="ospe-next">
+          <span>Sau</span>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+        </button>
+      </div>
+      <div class="jump-row">
+        <span class="kbd-hint">
+          <span>Phím tắt:</span>
+          <kbd>Space</kbd><span>lật thẻ</span>
+          <kbd>←</kbd><kbd>→</kbd><span>chuyển câu</span>
+          <kbd>F</kbd><span>xem lại</span>
+        </span>
+        <button type="button" class="btn btn-accent btn-compact" id="ospe-flip-btn">Lật xem đáp án</button>
+      </div>
+    </section>
 
-  <section id="view-fdi" class="hidden" aria-labelledby="tab-fdi">
-    <div class="toolbar" id="fdi-modes"></div>
-    <div class="toolbar">
-      <div class="toolbar" id="fdi-filters" style="margin-bottom:0;flex:1;"></div>
-      <button type="button" class="btn btn-ghost" id="fdi-reset-stats">Đặt lại điểm</button>
-    </div>
-    <div class="stats">
-      <div class="stats-group" id="fdi-score"></div>
-      <span id="fdi-dent-label"></span>
-    </div>
-    <div id="fdi-stage"></div>
-    <div class="fdi-actions">
-      <span class="kbd-hint" style="font-size:0.8rem;color:var(--muted);">Phím tắt: A/B/C/D chọn đáp án · →/Enter câu tiếp</span>
-      <button type="button" class="btn btn-accent" id="fdi-next">Câu tiếp →</button>
-    </div>
-  </section>
+    <section id="view-mcq" class="hidden" role="tabpanel" aria-labelledby="tab-mcq">
+      <div class="panel-controls">
+        <div class="toolbar" id="mcq-modes"></div>
+        <div class="toolbar-divider"></div>
+        <div class="toolbar">
+          <div class="select-wrap">
+            <select id="mcq-part" aria-label="Lọc theo chuyên đề"></select>
+          </div>
+          <button type="button" class="pill review" id="mcq-filter-flag" aria-pressed="false">Cần xem lại (0)</button>
+          <button type="button" class="btn btn-compact" id="mcq-shuffle">Xáo trộn</button>
+          <button type="button" class="btn btn-ghost hidden" id="mcq-unshuffle">Thứ tự gốc</button>
+          <button type="button" class="btn btn-ghost" id="mcq-reset-ans">Làm lại MCQ</button>
+        </div>
+      </div>
+
+      <div class="telemetry">
+        <div class="stats">
+          <span class="stats-pos" id="mcq-pos">0 / 0</span>
+          <div class="stats-group" id="mcq-score"></div>
+        </div>
+        <div class="progress" id="mcq-progress-wrap" role="progressbar" aria-label="Tiến độ MCQ" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="progress-bar" id="mcq-progress"></div>
+        </div>
+      </div>
+
+      <div id="mcq-stage"></div>
+
+      <div class="controls" id="mcq-controls">
+        <button type="button" class="btn" id="mcq-prev">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6 6-6-6 6-6"/></svg>
+          <span>Trước</span>
+        </button>
+        <button type="button" class="btn btn-flag" id="mcq-flag" aria-pressed="false">Chưa thuộc / Cần xem lại</button>
+        <button type="button" class="btn" id="mcq-next">
+          <span>Sau</span>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+        </button>
+      </div>
+      <div class="jump-row">
+        <span class="kbd-hint">
+          <span>Phím tắt:</span>
+          <kbd>A</kbd><kbd>B</kbd><kbd>C</kbd><kbd>D</kbd><span>chọn</span>
+          <kbd>←</kbd><kbd>→</kbd><span>chuyển câu</span>
+          <kbd>F</kbd><span>xem lại</span>
+        </span>
+        <label class="jump-box" for="mcq-jump">
+          <span>Đi tới vị trí:</span>
+          <input type="number" min="1" id="mcq-jump" class="jump-input" aria-label="Đi tới câu số">
+        </label>
+      </div>
+    </section>
+
+    <section id="view-fdi" class="hidden" role="tabpanel" aria-labelledby="tab-fdi">
+      <div class="panel-controls">
+        <div class="toolbar" id="fdi-modes"></div>
+        <div class="toolbar-divider"></div>
+        <div class="toolbar-actions">
+          <div class="toolbar-group" id="fdi-filters"></div>
+          <button type="button" class="btn btn-ghost" id="fdi-reset-stats">Đặt lại điểm</button>
+        </div>
+      </div>
+
+      <div class="telemetry">
+        <div class="stats">
+          <div class="stats-group" id="fdi-score"></div>
+          <span id="fdi-dent-label"></span>
+        </div>
+      </div>
+
+      <div id="fdi-stage"></div>
+
+      <div class="fdi-actions">
+        <span class="kbd-hint">
+          <span>Phím tắt:</span>
+          <kbd>A</kbd><kbd>B</kbd><kbd>C</kbd><kbd>D</kbd><span>chọn đáp án</span>
+          <kbd>→</kbd><kbd>Enter</kbd><span>câu tiếp</span>
+        </span>
+        <button type="button" class="btn btn-accent" id="fdi-next">
+          <span>Câu tiếp</span>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+        </button>
+      </div>
+    </section>
+  </main>
 </div>
 
 <script>
@@ -695,6 +958,22 @@ const MCQ_MODES = [
   { id: "all", label: "Tất cả (397)" }
 ];
 
+const ICONS = {
+  check: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
+  x: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+  bookmark: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',
+  bookmarkFilled: '<svg class="icon" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',
+  shuffle: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 4 3 3-3 3"/><path d="m18 14 3 3-3 3"/><path d="M3 7h4l10 10h4"/><path d="M3 17h4l2-2"/><path d="M15 9l2-2h4"/></svg>',
+  flip: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"/><path d="M3 12A9 9 0 0 1 18.5 5.7L21 8"/><path d="M21 3v5h-5"/><path d="M3 21v-5h5"/></svg>',
+  eyeOff: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M1 1l22 22"/></svg>',
+  arrowRight: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>',
+  sun: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+  moon: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+  info: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>',
+  flame: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
+  dot: '<svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/></svg>'
+};
+
 function loadState() {
   const fallback = {
     ospeFlags: [],
@@ -707,7 +986,8 @@ function loadState() {
       mcqMode: "answered",
       mcqPart: "all",
       fdiMode: "locate",
-      fdiFilter: "all"
+      fdiFilter: "all",
+      theme: "dark"
     }
   };
   try {
@@ -786,7 +1066,31 @@ function shuffleArray(arr) {
   return copy;
 }
 
-function switchTab(tab) {
+function applyTheme(theme) {
+  const valid = theme === "light" ? "light" : "dark";
+  state.ui.theme = valid;
+  document.documentElement.dataset.theme = valid;
+  const btn = document.getElementById("btn-theme");
+  const iconEl = document.getElementById("btn-theme-icon");
+  const labelEl = document.getElementById("btn-theme-label");
+  if (btn && iconEl && labelEl) {
+    const isLight = valid === "light";
+    btn.setAttribute("aria-pressed", String(isLight));
+    btn.setAttribute("title", isLight ? "Chuyển sang giao diện tối" : "Chuyển sang giao diện sáng");
+    iconEl.innerHTML = isLight ? ICONS.moon : ICONS.sun;
+    labelEl.textContent = isLight ? "Tối" : "Sáng";
+  }
+}
+
+function setProgress(barId, wrapId, current, total) {
+  const pct = total > 0 ? Math.round((current / total) * 100) : 0;
+  const bar = document.getElementById(barId);
+  const wrap = document.getElementById(wrapId);
+  if (bar) bar.style.width = `${pct}%`;
+  if (wrap) wrap.setAttribute("aria-valuenow", String(pct));
+}
+
+function switchTab(tab, moveFocus) {
   const valid = ["ospe", "mcq", "fdi"].includes(tab) ? tab : "ospe";
   state.ui.tab = valid;
   saveState();
@@ -796,7 +1100,9 @@ function switchTab(tab) {
     const viewEl = document.getElementById("view-" + id);
     tabEl.classList.toggle("active", active);
     tabEl.setAttribute("aria-selected", String(active));
+    tabEl.setAttribute("tabindex", active ? "0" : "-1");
     viewEl.classList.toggle("hidden", !active);
+    if (active && moveFocus) tabEl.focus();
   });
 }
 
@@ -819,8 +1125,8 @@ function renderOspeRegions() {
   const wrap = document.getElementById("ospe-regions");
   wrap.innerHTML = OSPE_REGIONS.map(r => {
     const count = r === "Tất cả" ? OSPE_DATA.length : OSPE_DATA.filter(x => x.region === r).length;
-    const active = state.ui.ospeRegion === r ? " active" : "";
-    return `<button type="button" class="pill${active}" data-region="${escapeHtml(r)}">${escapeHtml(r)} (${count})</button>`;
+    const active = state.ui.ospeRegion === r;
+    return `<button type="button" class="pill${active ? " active" : ""}" aria-pressed="${active}" data-region="${escapeHtml(r)}">${escapeHtml(r)} (${count})</button>`;
   }).join("");
   wrap.querySelectorAll("button").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -834,15 +1140,15 @@ function renderOspeRegions() {
 function renderOspe() {
   renderOspeRegions();
   const flagFilterBtn = document.getElementById("ospe-filter-flag");
-  flagFilterBtn.textContent = `Cần xem lại (${ospeFlags.size})`;
+  flagFilterBtn.innerHTML = `${ospeOnlyFlagged ? ICONS.bookmarkFilled : ICONS.bookmark}<span>Cần xem lại (${ospeFlags.size})</span>`;
   flagFilterBtn.classList.toggle("active", ospeOnlyFlagged);
+  flagFilterBtn.setAttribute("aria-pressed", String(ospeOnlyFlagged));
   document.getElementById("ospe-unshuffle").classList.toggle("hidden", !ospeShuffled);
 
   const stage = document.getElementById("ospe-stage");
   const total = ospeDeck.length;
   const posEl = document.getElementById("ospe-pos");
   const statusEl = document.getElementById("ospe-status");
-  const progEl = document.getElementById("ospe-progress");
   const prevBtn = document.getElementById("ospe-prev");
   const nextBtn = document.getElementById("ospe-next");
   const flagBtn = document.getElementById("ospe-flag");
@@ -850,13 +1156,14 @@ function renderOspe() {
 
   if (!total) {
     posEl.textContent = "0 / 0";
-    statusEl.textContent = ospeOnlyFlagged ? "Không có thẻ nào đang đánh dấu cần xem lại." : "";
-    progEl.style.width = "0%";
-    stage.innerHTML = `<div class="card empty">${ospeOnlyFlagged ? "Chưa có câu OSPE nào được đánh dấu \"Cần xem lại\"." : "Không có câu hỏi phù hợp bộ lọc."}</div>`;
+    statusEl.innerHTML = ospeOnlyFlagged ? `<span>Chưa có thẻ đánh dấu xem lại</span>` : "";
+    setProgress("ospe-progress", "ospe-progress-wrap", 0, 0);
+    stage.innerHTML = `<div class="card empty">${ospeOnlyFlagged ? 'Chưa có câu OSPE nào được đánh dấu "Cần xem lại".' : "Không có câu hỏi phù hợp bộ lọc."}</div>`;
     prevBtn.disabled = true;
     nextBtn.disabled = true;
     flagBtn.disabled = true;
     flagBtn.classList.remove("active");
+    flagBtn.setAttribute("aria-pressed", "false");
     flipBtn.disabled = true;
     return;
   }
@@ -864,26 +1171,26 @@ function renderOspe() {
   const item = ospeDeck[ospeIdx];
   const flagged = ospeFlags.has(item.id);
   posEl.textContent = `Thẻ ${ospeIdx + 1} / ${total}`;
-  statusEl.innerHTML = ospeShuffled ? `<span class="stat-accent">Đã xáo trộn</span>` : "";
-  progEl.style.width = `${((ospeIdx + 1) / total) * 100}%`;
+  statusEl.innerHTML = ospeShuffled ? `<span class="stat-chip stat-accent">${ICONS.shuffle}<span>Đã xáo trộn</span></span>` : "";
+  setProgress("ospe-progress", "ospe-progress-wrap", ospeIdx + 1, total);
 
   const ansHtml = item.a.length > 1
     ? `<ul class="answer-list">${item.a.map(line => `<li>${formatMd(line)}</li>`).join("")}</ul>`
     : `<p class="answer-single">${formatMd(item.a[0])}</p>`;
 
   stage.innerHTML = `
-    <div class="card flashcard" id="ospe-card" role="button" tabindex="0" aria-label="Bấm để lật xem đáp án">
+    <div class="card flashcard${ospeFlipped ? " is-flipped" : ""}" id="ospe-card" role="button" tabindex="0" aria-expanded="${ospeFlipped}" aria-label="${ospeFlipped ? "Đang hiện đáp án. Bấm để ẩn đáp án" : "Bấm để lật xem đáp án"}">
       <div class="card-meta">
         <div class="badges">
-          <span class="badge badge-accent">OSPE #${item.id}</span>
+          <span class="badge badge-id">OSPE #${item.id}</span>
           <span class="badge">${escapeHtml(item.region)}</span>
-          ${flagged ? `<span class="badge badge-amber">Cần xem lại</span>` : ""}
+          ${flagged ? `<span class="badge badge-amber">${ICONS.bookmarkFilled}<span>Cần xem lại</span></span>` : ""}
         </div>
       </div>
       <p class="question">${formatMd(item.q)}</p>
       ${ospeFlipped
-        ? `<div class="answer-box"><div class="answer-label">Đáp án & Lưu ý</div>${ansHtml}</div>`
-        : `<div class="flip-hint">Bấm vào thẻ để lật xem đáp án →</div>`
+        ? `<div class="answer-box" aria-live="polite"><div class="answer-label">${ICONS.check}<span>Đáp án &amp; Lưu ý</span></div>${ansHtml}</div>`
+        : `<div class="flip-hint"><span class="flip-hint-left">${ICONS.flip}<span>Bấm vào thẻ để lật xem đáp án</span></span>${ICONS.arrowRight}</div>`
       }
     </div>
   `;
@@ -901,9 +1208,14 @@ function renderOspe() {
   nextBtn.disabled = ospeIdx >= total - 1;
   flagBtn.disabled = false;
   flagBtn.classList.toggle("active", flagged);
-  flagBtn.textContent = flagged ? "★ Đã đánh dấu xem lại" : "Chưa thuộc / Cần xem lại";
+  flagBtn.setAttribute("aria-pressed", String(flagged));
+  flagBtn.innerHTML = flagged
+    ? `${ICONS.bookmarkFilled}<span>Đã đánh dấu xem lại</span>`
+    : `${ICONS.bookmark}<span>Chưa thuộc / Cần xem lại</span>`;
   flipBtn.disabled = false;
-  flipBtn.textContent = ospeFlipped ? "Ẩn đáp án" : "Lật xem đáp án";
+  flipBtn.innerHTML = ospeFlipped
+    ? `${ICONS.eyeOff}<span>Ẩn đáp án</span>`
+    : `${ICONS.flip}<span>Lật xem đáp án</span>`;
 }
 
 function toggleOspeFlip() {
@@ -936,8 +1248,8 @@ function mcqMatchesMode(item) {
 function renderMcqModes() {
   const wrap = document.getElementById("mcq-modes");
   wrap.innerHTML = MCQ_MODES.map(m => {
-    const active = state.ui.mcqMode === m.id ? " active" : "";
-    return `<button type="button" class="pill${active}" data-mode="${m.id}">${escapeHtml(m.label)}</button>`;
+    const active = state.ui.mcqMode === m.id;
+    return `<button type="button" class="pill${active ? " active" : ""}" aria-pressed="${active}" data-mode="${m.id}">${escapeHtml(m.label)}</button>`;
   }).join("");
   wrap.querySelectorAll("button").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -1005,15 +1317,15 @@ function renderMcqScore() {
   const parts = [];
   if (state.ui.mcqMode !== "practice") {
     const acc = graded ? Math.round((correct / graded) * 100) : 0;
-    parts.push(`<span class="stat-ok">Đúng: ${correct}</span>`);
-    parts.push(`<span class="stat-bad">Sai: ${wrong}</span>`);
-    parts.push(`<span>${acc}%</span>`);
+    parts.push(`<span class="stat-chip stat-ok">${ICONS.check}<span>Đúng: ${correct}</span></span>`);
+    parts.push(`<span class="stat-chip stat-bad">${ICONS.x}<span>Sai: ${wrong}</span></span>`);
+    parts.push(`<span class="stat-chip">${acc}%</span>`);
   }
   if (state.ui.mcqMode !== "answered") {
-    parts.push(`<span class="stat-accent">Đã chọn tự luyện: ${practiceDone}</span>`);
+    parts.push(`<span class="stat-chip stat-accent">${ICONS.dot}<span>Đã chọn: ${practiceDone}</span></span>`);
   }
   if (mcqShuffled) {
-    parts.push(`<span class="stat-accent">Xáo trộn</span>`);
+    parts.push(`<span class="stat-chip stat-accent">${ICONS.shuffle}<span>Xáo trộn</span></span>`);
   }
   document.getElementById("mcq-score").innerHTML = parts.join("");
 }
@@ -1021,8 +1333,9 @@ function renderMcqScore() {
 function renderMcq() {
   renderMcqModes();
   const flagFilterBtn = document.getElementById("mcq-filter-flag");
-  flagFilterBtn.textContent = `Cần xem lại (${mcqFlags.size})`;
+  flagFilterBtn.innerHTML = `${mcqOnlyFlagged ? ICONS.bookmarkFilled : ICONS.bookmark}<span>Cần xem lại (${mcqFlags.size})</span>`;
   flagFilterBtn.classList.toggle("active", mcqOnlyFlagged);
+  flagFilterBtn.setAttribute("aria-pressed", String(mcqOnlyFlagged));
   document.getElementById("mcq-unshuffle").classList.toggle("hidden", !mcqShuffled);
 
   renderMcqScore();
@@ -1030,7 +1343,6 @@ function renderMcq() {
   const stage = document.getElementById("mcq-stage");
   const total = mcqDeck.length;
   const posEl = document.getElementById("mcq-pos");
-  const progEl = document.getElementById("mcq-progress");
   const prevBtn = document.getElementById("mcq-prev");
   const nextBtn = document.getElementById("mcq-next");
   const flagBtn = document.getElementById("mcq-flag");
@@ -1038,12 +1350,13 @@ function renderMcq() {
 
   if (!total) {
     posEl.textContent = "0 / 0";
-    progEl.style.width = "0%";
-    stage.innerHTML = `<div class="card empty">${mcqOnlyFlagged ? "Chưa có câu MCQ nào được đánh dấu \"Cần xem lại\" trong bộ lọc này." : "Không có câu hỏi phù hợp bộ lọc."}</div>`;
+    setProgress("mcq-progress", "mcq-progress-wrap", 0, 0);
+    stage.innerHTML = `<div class="card empty">${mcqOnlyFlagged ? 'Chưa có câu MCQ nào được đánh dấu "Cần xem lại" trong bộ lọc này.' : "Không có câu hỏi phù hợp bộ lọc."}</div>`;
     prevBtn.disabled = true;
     nextBtn.disabled = true;
     flagBtn.disabled = true;
     flagBtn.classList.remove("active");
+    flagBtn.setAttribute("aria-pressed", "false");
     jumpEl.disabled = true;
     jumpEl.value = "";
     return;
@@ -1056,7 +1369,7 @@ function renderMcq() {
   const flagged = mcqFlags.has(item.id);
 
   posEl.textContent = `Câu ${mcqIdx + 1} / ${total}`;
-  progEl.style.width = `${((mcqIdx + 1) / total) * 100}%`;
+  setProgress("mcq-progress", "mcq-progress-wrap", mcqIdx + 1, total);
   jumpEl.disabled = false;
   jumpEl.max = String(total);
   jumpEl.value = String(mcqIdx + 1);
@@ -1064,37 +1377,54 @@ function renderMcq() {
   const optsHtml = item.opts.map((text, idx) => {
     const letter = LETTERS[idx];
     let cls = "opt";
+    let statusIcon = "";
     if (!isPractice && picked !== null) {
-      if (letter === item.ans) cls += " correct";
-      else if (letter === picked) cls += " wrong";
+      if (letter === item.ans) {
+        cls += " correct";
+        statusIcon = `<span class="opt-status" aria-hidden="true">${ICONS.check}</span>`;
+      } else if (letter === picked) {
+        cls += " wrong";
+        statusIcon = `<span class="opt-status" aria-hidden="true">${ICONS.x}</span>`;
+      }
     } else if (isPractice && picked === letter) {
       cls += " selected";
+      statusIcon = `<span class="opt-status" aria-hidden="true">${ICONS.dot}</span>`;
     }
     return `<button type="button" class="${cls}" data-letter="${letter}" ${locked ? "disabled" : ""}>
       <span class="opt-key">${letter}</span>
-      <span>${formatMd(text)}</span>
+      <span class="opt-text">${formatMd(text)}</span>
+      ${statusIcon}
     </button>`;
   }).join("");
 
   let feedbackHtml = "";
   if (!isPractice && picked !== null) {
     const ok = picked === item.ans;
-    feedbackHtml = `<div class="feedback ${ok ? "ok" : "bad"}">
-      <div>${ok ? "Chính xác!" : `Chưa đúng — đáp án đúng là <strong>${item.ans}</strong>.`}</div>
-      ${item.note ? `<div class="feedback-note">${escapeHtml(item.note)}</div>` : ""}
+    feedbackHtml = `<div class="feedback ${ok ? "ok" : "bad"}" role="status" aria-live="polite">
+      ${ok ? ICONS.check : ICONS.x}
+      <div class="feedback-body">
+        <div class="feedback-title">${ok ? "Chính xác!" : `Chưa đúng — đáp án đúng là ${item.ans}.`}</div>
+        ${item.note ? `<div class="feedback-note">${escapeHtml(item.note)}</div>` : ""}
+      </div>
     </div>`;
   } else if (isPractice && picked !== null) {
-    feedbackHtml = `<div class="feedback info">Đã ghi nhận lựa chọn tự luyện: <strong>${picked}</strong> (câu này ẩn đáp án để tự luyện — có thể bấm đổi đáp án).</div>`;
+    feedbackHtml = `<div class="feedback info" role="status" aria-live="polite">
+      ${ICONS.info}
+      <div class="feedback-body">
+        <div class="feedback-title">Đã ghi nhận lựa chọn tự luyện: ${picked}</div>
+        <div class="feedback-note">Câu này ẩn đáp án để tự luyện — bạn có thể bấm đổi lựa chọn bất kỳ lúc nào.</div>
+      </div>
+    </div>`;
   }
 
   stage.innerHTML = `
     <div class="card">
       <div class="card-meta">
         <div class="badges">
-          <span class="badge badge-accent">MCQ #${item.id}</span>
+          <span class="badge badge-id">MCQ #${item.id}</span>
           <span class="badge">${escapeHtml(item.partName)}</span>
           ${isPractice ? `<span class="badge badge-practice">Tự luyện (ẩn đáp án)</span>` : ""}
-          ${flagged ? `<span class="badge badge-amber">Cần xem lại</span>` : ""}
+          ${flagged ? `<span class="badge badge-amber">${ICONS.bookmarkFilled}<span>Cần xem lại</span></span>` : ""}
         </div>
       </div>
       <p class="question">${formatMd(item.q)}</p>
@@ -1113,7 +1443,10 @@ function renderMcq() {
   nextBtn.disabled = mcqIdx >= total - 1;
   flagBtn.disabled = false;
   flagBtn.classList.toggle("active", flagged);
-  flagBtn.textContent = flagged ? "★ Đã đánh dấu xem lại" : "Chưa thuộc / Cần xem lại";
+  flagBtn.setAttribute("aria-pressed", String(flagged));
+  flagBtn.innerHTML = flagged
+    ? `${ICONS.bookmarkFilled}<span>Đã đánh dấu xem lại</span>`
+    : `${ICONS.bookmark}<span>Chưa thuộc / Cần xem lại</span>`;
 }
 
 function chooseMcq(letter) {
@@ -1296,9 +1629,11 @@ function renderFdiSvg(dent) {
   const teeth = FDI_TEETH.filter(t => t.dent === dent);
   const mode = state.ui.fdiMode;
   const answered = fdiPicked !== null;
-  const dentBadge = dent === "perm"
-    ? { text: "Răng vĩnh viễn (32)", fill: "rgba(88,166,255,0.14)", stroke: "#58a6ff", color: "#58a6ff" }
-    : { text: "Răng sữa (20)", fill: "rgba(210,153,34,0.16)", stroke: "#d29922", color: "#d29922" };
+  const isPerm = dent === "perm";
+  const badgeText = isPerm ? "Răng vĩnh viễn (32)" : "Răng sữa (20)";
+  const badgeRectCls = isPerm ? "svg-badge-perm-rect" : "svg-badge-prim-rect";
+  const badgeTextCls = isPerm ? "svg-badge-perm-text" : "svg-badge-prim-text";
+
   const teethSvg = teeth.map(t => {
     const g = getFdiToothGeometry(t);
     const rx = Math.round(Math.min(g.w, g.h) * 0.34);
@@ -1339,23 +1674,23 @@ function renderFdiSvg(dent) {
   }).join("");
 
   return `<svg class="fdi-svg" viewBox="0 0 560 410" role="img" aria-label="Sơ đồ cung răng FDI nhìn thẳng mặt bệnh nhân">
-    <rect x="6" y="6" width="144" height="24" rx="7" fill="${dentBadge.fill}" stroke="${dentBadge.stroke}" stroke-width="1.2"/>
-    <text x="78" y="18" fill="${dentBadge.color}" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="central">${dentBadge.text}</text>
-    <text x="280" y="20" fill="#8b949e" font-size="12" font-weight="700" text-anchor="middle" letter-spacing="0.06em">HÀM TRÊN</text>
-    <text x="280" y="396" fill="#8b949e" font-size="12" font-weight="700" text-anchor="middle" letter-spacing="0.06em">HÀM DƯỚI</text>
-    <line x1="280" y1="34" x2="280" y2="376" stroke="#30363d" stroke-width="1.5" stroke-dasharray="5 5"/>
-    <line x1="84" y1="205" x2="476" y2="205" stroke="#30363d" stroke-width="1.5" stroke-dasharray="5 5"/>
-    <rect x="4" y="190" width="72" height="30" rx="8" fill="rgba(210,153,34,0.16)" stroke="#d29922" stroke-width="1.4"/>
-    <text x="40" y="205" fill="#d29922" font-size="11" font-weight="800" text-anchor="middle" dominant-baseline="central">PHẢI BN</text>
-    <rect x="484" y="190" width="72" height="30" rx="8" fill="rgba(88,166,255,0.14)" stroke="#58a6ff" stroke-width="1.4"/>
-    <text x="520" y="205" fill="#58a6ff" font-size="11" font-weight="800" text-anchor="middle" dominant-baseline="central">TRÁI BN</text>
+    <rect x="6" y="6" width="148" height="24" rx="7" class="${badgeRectCls}"/>
+    <text x="80" y="18" class="${badgeTextCls}" text-anchor="middle" dominant-baseline="central">${badgeText}</text>
+    <text x="280" y="20" class="svg-heading">HÀM TRÊN</text>
+    <text x="280" y="396" class="svg-heading">HÀM DƯỚI</text>
+    <line x1="280" y1="34" x2="280" y2="376" class="svg-guide"/>
+    <line x1="84" y1="205" x2="476" y2="205" class="svg-guide"/>
+    <rect x="4" y="190" width="72" height="30" rx="8" class="svg-badge-prim-rect"/>
+    <text x="40" y="205" class="svg-badge-prim-text" text-anchor="middle" dominant-baseline="central">PHẢI BN</text>
+    <rect x="484" y="190" width="72" height="30" rx="8" class="svg-badge-perm-rect"/>
+    <text x="520" y="205" class="svg-badge-perm-text" text-anchor="middle" dominant-baseline="central">TRÁI BN</text>
     ${teethSvg}
   </svg>`;
 }
 
 function nextFdiQuestion() {
   const pool = getFdiPool();
-  let candidates = pool.length > 1 ? pool.filter(t => t.code !== fdiLastCode) : pool;
+  const candidates = pool.length > 1 ? pool.filter(t => t.code !== fdiLastCode) : pool;
   fdiCurrent = candidates[Math.floor(Math.random() * candidates.length)];
   fdiLastCode = fdiCurrent.code;
   fdiChoices = state.ui.fdiMode === "name" ? buildFdiNameChoices(fdiCurrent) : buildFdiChoices(fdiCurrent);
@@ -1380,8 +1715,8 @@ function answerFdi(code) {
 function renderFdiToolbars() {
   const modesWrap = document.getElementById("fdi-modes");
   modesWrap.innerHTML = FDI_MODES.map(m => {
-    const active = state.ui.fdiMode === m.id ? " active" : "";
-    return `<button type="button" class="pill${active}" data-fdi-mode="${m.id}">${escapeHtml(m.label)}</button>`;
+    const active = state.ui.fdiMode === m.id;
+    return `<button type="button" class="pill${active ? " active" : ""}" aria-pressed="${active}" data-fdi-mode="${m.id}">${escapeHtml(m.label)}</button>`;
   }).join("");
   modesWrap.querySelectorAll("button").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -1393,8 +1728,8 @@ function renderFdiToolbars() {
 
   const filtersWrap = document.getElementById("fdi-filters");
   filtersWrap.innerHTML = FDI_FILTERS.map(f => {
-    const active = state.ui.fdiFilter === f.id ? " active" : "";
-    return `<button type="button" class="pill${active}" data-fdi-filter="${f.id}">${escapeHtml(f.label)}</button>`;
+    const active = state.ui.fdiFilter === f.id;
+    return `<button type="button" class="pill${active ? " active" : ""}" aria-pressed="${active}" data-fdi-filter="${f.id}">${escapeHtml(f.label)}</button>`;
   }).join("");
   filtersWrap.querySelectorAll("button").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -1409,9 +1744,9 @@ function renderFdi() {
   renderFdiToolbars();
   const s = state.fdiStats;
   document.getElementById("fdi-score").innerHTML = [
-    `<span class="stat-ok">Đúng: ${s.ok}</span>`,
-    `<span class="stat-bad">Sai: ${s.bad}</span>`,
-    `<span class="stat-amber">Chuỗi đúng: ${s.streak}</span>`
+    `<span class="stat-chip stat-ok">${ICONS.check}<span>Đúng: ${s.ok}</span></span>`,
+    `<span class="stat-chip stat-bad">${ICONS.x}<span>Sai: ${s.bad}</span></span>`,
+    `<span class="stat-chip stat-amber">${ICONS.flame}<span>Chuỗi đúng: ${s.streak}</span></span>`
   ].join("");
 
   if (!fdiCurrent) {
@@ -1442,25 +1777,39 @@ function renderFdi() {
   if (mode === "identify") {
     choicesHtml = `<div class="fdi-choices">${fdiChoices.map((code, i) => {
       let cls = "opt fdi-choice";
+      let statusIcon = "";
       if (answered) {
-        if (code === fdiCurrent.code) cls += " correct";
-        else if (code === fdiPicked) cls += " wrong";
+        if (code === fdiCurrent.code) {
+          cls += " correct";
+          statusIcon = `<span class="opt-status" aria-hidden="true">${ICONS.check}</span>`;
+        } else if (code === fdiPicked) {
+          cls += " wrong";
+          statusIcon = `<span class="opt-status" aria-hidden="true">${ICONS.x}</span>`;
+        }
       }
       return `<button type="button" class="${cls}" data-code="${code}" ${answered ? "disabled" : ""}>
         <span class="opt-key">${LETTERS[i]}</span>
-        <span>${code}</span>
+        <span class="opt-text">${code}</span>
+        ${statusIcon}
       </button>`;
     }).join("")}</div>`;
   } else if (mode === "name") {
     choicesHtml = `<div class="options">${fdiChoices.map((code, i) => {
       let cls = "opt fdi-name-choice";
+      let statusIcon = "";
       if (answered) {
-        if (code === fdiCurrent.code) cls += " correct";
-        else if (code === fdiPicked) cls += " wrong";
+        if (code === fdiCurrent.code) {
+          cls += " correct";
+          statusIcon = `<span class="opt-status" aria-hidden="true">${ICONS.check}</span>`;
+        } else if (code === fdiPicked) {
+          cls += " wrong";
+          statusIcon = `<span class="opt-status" aria-hidden="true">${ICONS.x}</span>`;
+        }
       }
       return `<button type="button" class="${cls}" data-code="${code}" ${answered ? "disabled" : ""}>
         <span class="opt-key">${LETTERS[i]}</span>
-        <span>${escapeHtml(FDI_BY_CODE[code].fullLabel)}</span>
+        <span class="opt-text">${escapeHtml(FDI_BY_CODE[code].fullLabel)}</span>
+        ${statusIcon}
       </button>`;
     }).join("")}</div>`;
   }
@@ -1470,14 +1819,20 @@ function renderFdi() {
     const ok = fdiPicked === fdiCurrent.code;
     const pickedTooth = FDI_BY_CODE[fdiPicked];
     feedbackHtml = ok
-      ? `<div class="feedback ok">
-          <div>Chính xác!</div>
-          <div class="feedback-note"><strong>${escapeHtml(fdiCurrent.fullLabel)}</strong></div>
+      ? `<div class="feedback ok" role="status" aria-live="polite">
+          ${ICONS.check}
+          <div class="feedback-body">
+            <div class="feedback-title">Chính xác!</div>
+            <div class="feedback-note"><strong>${escapeHtml(fdiCurrent.fullLabel)}</strong></div>
+          </div>
         </div>`
-      : `<div class="feedback bad">
-          <div>Chưa đúng!</div>
-          <div class="feedback-note">Bạn chọn: ${escapeHtml(pickedTooth ? pickedTooth.fullLabel : fdiPicked)}</div>
-          <div class="feedback-note">Đáp án đúng: <strong>${escapeHtml(fdiCurrent.fullLabel)}</strong></div>
+      : `<div class="feedback bad" role="status" aria-live="polite">
+          ${ICONS.x}
+          <div class="feedback-body">
+            <div class="feedback-title">Chưa đúng!</div>
+            <div class="feedback-note">Bạn chọn: ${escapeHtml(pickedTooth ? pickedTooth.fullLabel : fdiPicked)}</div>
+            <div class="feedback-note">Đáp án đúng: <strong>${escapeHtml(fdiCurrent.fullLabel)}</strong></div>
+          </div>
         </div>`;
   }
 
@@ -1507,6 +1862,29 @@ function renderFdi() {
 }
 
 /* ---------- Events ---------- */
+document.getElementById("btn-theme").addEventListener("click", () => {
+  applyTheme(state.ui.theme === "light" ? "dark" : "light");
+  saveState();
+});
+
+const tabIds = ["ospe", "mcq", "fdi"];
+document.querySelector('[role="tablist"]').addEventListener("keydown", e => {
+  const idx = tabIds.indexOf(state.ui.tab);
+  if (e.key === "ArrowRight") {
+    e.preventDefault();
+    switchTab(tabIds[(idx + 1) % tabIds.length], true);
+  } else if (e.key === "ArrowLeft") {
+    e.preventDefault();
+    switchTab(tabIds[(idx - 1 + tabIds.length) % tabIds.length], true);
+  } else if (e.key === "Home") {
+    e.preventDefault();
+    switchTab(tabIds[0], true);
+  } else if (e.key === "End") {
+    e.preventDefault();
+    switchTab(tabIds[tabIds.length - 1], true);
+  }
+});
+
 document.getElementById("tab-ospe").addEventListener("click", () => switchTab("ospe"));
 document.getElementById("tab-mcq").addEventListener("click", () => switchTab("mcq"));
 document.getElementById("tab-fdi").addEventListener("click", () => switchTab("fdi"));
@@ -1582,6 +1960,7 @@ document.getElementById("btn-reset-all").addEventListener("click", () => {
 document.addEventListener("keydown", e => {
   const tag = e.target && e.target.tagName;
   if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+  if (e.target && e.target.closest && e.target.closest('[role="tablist"]')) return;
 
   if (state.ui.tab === "ospe") {
     if (e.key === "ArrowLeft" && ospeIdx > 0) {
@@ -1626,6 +2005,7 @@ if (!OSPE_REGIONS.includes(state.ui.ospeRegion)) state.ui.ospeRegion = "Tất c�
 if (!MCQ_MODES.some(m => m.id === state.ui.mcqMode)) state.ui.mcqMode = "answered";
 if (!FDI_MODES.some(m => m.id === state.ui.fdiMode)) state.ui.fdiMode = "locate";
 if (!FDI_FILTERS.some(f => f.id === state.ui.fdiFilter)) state.ui.fdiFilter = "all";
+applyTheme(state.ui.theme);
 switchTab(["ospe", "mcq", "fdi"].includes(state.ui.tab) ? state.ui.tab : "ospe");
 buildOspeDeck(false);
 buildMcqDeck(false);
