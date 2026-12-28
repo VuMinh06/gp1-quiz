@@ -107,6 +107,9 @@ try {
     --ch3: var(--raw-blue-300);
     --ch3-soft: rgba(96, 165, 250, 0.14);
     --ch3-border: rgba(147, 197, 253, 0.45);
+    --ch4: var(--raw-green-400);
+    --ch4-soft: rgba(74, 222, 128, 0.13);
+    --ch4-border: rgba(74, 222, 128, 0.45);
     --table-zebra: rgba(255, 255, 255, 0.025);
 
     --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.22);
@@ -174,6 +177,9 @@ try {
     --ch3: var(--raw-blue-700);
     --ch3-soft: rgba(29, 78, 216, 0.10);
     --ch3-border: rgba(29, 78, 216, 0.38);
+    --ch4: var(--raw-green-700);
+    --ch4-soft: rgba(21, 128, 61, 0.10);
+    --ch4-border: rgba(21, 128, 61, 0.40);
     --table-zebra: rgba(34, 32, 28, 0.028);
 
     --shadow-card: 0 1px 2px rgba(34, 32, 28, 0.05), 0 6px 20px rgba(34, 32, 28, 0.06);
@@ -769,6 +775,10 @@ try {
   .guide-card[data-guide-section="3"] .guide-block h3 { color: var(--ch3); }
   .guide-card[data-guide-section="3"] .badge-id { color: var(--ch3); background: var(--ch3-soft); border-color: var(--ch3-border); }
 
+  .guide-card[data-guide-section="4"] { border-top-color: var(--ch4); }
+  .guide-card[data-guide-section="4"] .guide-block h3 { color: var(--ch4); }
+  .guide-card[data-guide-section="4"] .badge-id { color: var(--ch4); background: var(--ch4-soft); border-color: var(--ch4-border); }
+
   .guide-head {
     display: flex;
     flex-wrap: wrap;
@@ -1008,7 +1018,7 @@ try {
         <path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/>
       </svg>
       <span>Ôn nhanh</span>
-      <span class="tab-count">3</span>
+      <span class="tab-count">4</span>
     </button>
   </nav>
 
@@ -1147,10 +1157,11 @@ try {
     <section id="view-guide" class="hidden" role="tabpanel" aria-labelledby="tab-guide">
       <div class="panel-controls">
         <div class="toolbar" id="guide-filters">
-          <button type="button" class="pill active" aria-pressed="true" data-guide="all">Tất cả (3 chặng)</button>
+          <button type="button" class="pill active" aria-pressed="true" data-guide="all">Tất cả (4 chặng)</button>
           <button type="button" class="pill" aria-pressed="false" data-guide="1">Chặng 1: Xương &amp; Khớp</button>
           <button type="button" class="pill" aria-pressed="false" data-guide="2">Chặng 2: Cơ &amp; Định khu</button>
           <button type="button" class="pill" aria-pressed="false" data-guide="3">Chặng 3: Đầu–Mặt–Cổ &amp; TK</button>
+          <button type="button" class="pill" aria-pressed="false" data-guide="4">Chặng 4: Mạch cổ, Hầu–TQ, Mắt–Tai</button>
         </div>
         <div class="toolbar-divider"></div>
         <div class="toolbar-actions">
@@ -1273,7 +1284,7 @@ try {
           <ul class="guide-list">
             <li><strong>Thành nách:</strong> trước (ngực lớn, ngực bé), ngoài (delta, quạ–cánh tay, nhị đầu). <strong>Lỗ tứ giác:</strong> trên tròn bé, dưới tròn lớn, ngoài xương cánh tay, trong đầu dài tam đầu <em>(bẫy sai: gân nhị đầu)</em> → TK nách + ĐM mũ cánh tay sau.</li>
             <li><strong>Cánh tay:</strong> trước có nhị đầu, cánh tay, quạ–cánh tay (<strong>TK cơ bì</strong>); sau chỉ có cơ tam đầu (<strong>TK quay</strong>).</li>
-            <li><strong>Cẳng tay &amp; Bàn tay:</strong> ĐM quay đi bờ trong <strong>cơ cánh tay quay</strong>. Bám mỏm trên lồi cầu trong: sấp tròn, gấp cổ tay quay, gan tay dài, gấp cổ tay trụ. <strong>TK giữa</strong> (đa số cẳng tay trước + TK gian cốt trước); <strong>TK trụ</strong> (gấp cổ tay trụ + 1/2 trong gấp sâu → tổn thương gây <strong>bàn tay vuốt trụ</strong>); <strong>TK quay sâu</strong> (cánh tay quay, duỗi cổ tay quay dài/ngắn, duỗi các ngón).</li>
+            <li><strong>Cẳng tay &amp; Bàn tay:</strong> ĐM quay đi bờ trong <strong>cơ cánh tay quay</strong>. Bám mỏm trên lồi cầu trong: sấp tròn, gấp cổ tay quay, gan tay dài, gấp cổ tay trụ. <strong>TK giữa</strong> (đa số cẳng tay trước + TK gian cốt trước); <strong>TK trụ</strong> (gấp cổ tay trụ + 1/2 trong gấp sâu → tổn thương gây <strong>bàn tay vuốt trụ</strong>); <strong>TK quay</strong> (thân chính: cánh tay quay, duỗi cổ tay quay dài; <strong>nhánh sâu</strong>: duỗi cổ tay quay ngắn, duỗi các ngón <em>— đề cũ hay gộp chung là TK quay sâu</em>).</li>
             <li><strong>Cung ĐM gan tay:</strong> <strong>nông</strong> = ĐM trụ + nhánh gan tay nông ĐM quay; <strong>sâu</strong> = ĐM quay + nhánh gan tay sâu ĐM trụ.</li>
           </ul>
         </div>
@@ -1282,7 +1293,7 @@ try {
           <h3>3. Cơ &amp; Mạch–TK Chi dưới</h3>
           <ul class="guide-list">
             <li><strong>Vùng mông:</strong> <strong>cơ hình lê</strong> là mốc tìm bó mạch–TK mông. Cơ <strong>mông lớn</strong> (dạng &amp; duỗi đùi) do <strong>TK mông dưới</strong>; cơ <strong>mông nhỡ, mông bé, căng mạc đùi</strong> do <strong>TK mông trên</strong>. Nhóm sâu KHÔNG gồm mông bé; nguyên ủy mông lớn KHÔNG có hố chậu.</li>
-            <li><strong>Vùng đùi:</strong> trước (tứ đầu đùi, may, thắt lưng–chậu); trong (3 cơ khép + cơ thon → <strong>TK bịt</strong>); sau (nhị đầu đùi, bán gân, bán màng → <strong>TK ngồi</strong>, cấp máu bởi <strong>ĐM đùi sâu</strong>).</li>
+            <li><strong>Vùng đùi:</strong> trước (tứ đầu đùi, may, thắt lưng–chậu); trong (3 cơ khép + cơ thon → <strong>TK bịt</strong> <em>; ngoại lệ: cơ lược → TK đùi, phần gân kheo cơ khép lớn → TK ngồi/chày</em>); sau (nhị đầu đùi, bán gân, bán màng → <strong>TK ngồi</strong>, cấp máu bởi <strong>ĐM đùi sâu</strong>).</li>
             <li><strong>Cẳng chân:</strong> trước (chày trước, duỗi các ngón dài, duỗi ngón cái dài → <strong>TK mác sâu</strong>); ngoài (mác dài, ngắn → <strong>TK mác nông</strong>); sau (bụng chân, dép, chày sau, gấp các ngón dài, gấp ngón cái dài → <strong>TK chày</strong>).</li>
           </ul>
         </div>
@@ -1343,6 +1354,91 @@ try {
           <button type="button" class="btn" id="guide-to-ospe">Luyện 41 thẻ OSPE</button>
           <button type="button" class="btn btn-accent" data-jump-mcq="practice:all">
             <span>Luyện 210 câu tự luyện (Phần 3–8)</span>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </button>
+        </div>
+      </article>
+
+      <article class="card guide-card" data-guide-section="4">
+        <div class="guide-head">
+          <div>
+            <h2>Chặng 4 — Đại cương, Mạch cổ, Hầu–Thanh quản &amp; Mắt–Tai</h2>
+            <p class="guide-sub">Bổ sung toàn bộ phần sâu còn thiếu của Bài 1 &amp; Phần 3–8 (210 câu tự luyện)</p>
+          </div>
+          <span class="badge badge-id">Phần 3–8 · 210 câu</span>
+        </div>
+
+        <div class="guide-block">
+          <h3>1. Bài 1 — Đại cương &amp; 4 Mốc Định khu Chi</h3>
+          <ul class="guide-list">
+            <li><strong>Tư thế chuẩn:</strong> đứng thẳng, lòng bàn tay hướng trước (cẳng tay ngửa → <strong>xương quay ở ngoài</strong>, <strong>xương trụ ở trong</strong>). <em>Gần/xa chỉ dùng cho chi</em>.</li>
+            <li><strong>3 mặt phẳng &amp; 3 trục:</strong> đứng dọc (trục ngang) → <strong>gấp–duỗi</strong>; đứng ngang/trán (trục trước–sau) → <strong>dạng–khép</strong>; ngang (trục dọc) → <strong>xoay, sấp–ngửa</strong>. Trục dạng–khép: ngón tay là <strong>ngón III</strong>, ngón chân là <strong>ngón II</strong>.</li>
+            <li><strong>Hố khuỷu</strong> (ngoài → trong): <strong>TK quay → Gân nhị đầu → ĐM cánh tay → TK giữa</strong>.</li>
+            <li><strong>Tam giác đùi (<code>NAVEL</code>, ngoài → trong):</strong> <strong>TK đùi → ĐM đùi → TM đùi → Khoang đùi/hạch</strong>.</li>
+            <li><strong>Trám khoeo</strong> (nông → sâu): <strong>TK chày → TM khoeo → ĐM khoeo</strong>.</li>
+            <li><strong>Sau mắt cá trong (ống cổ chân):</strong> gân chày sau → gấp các ngón dài → ĐM–TM chày sau → <strong>TK chày</strong> → gấp ngón cái dài. <strong>TM hiển lớn</strong> đi <strong>trước mắt cá trong</strong> (đổ TM đùi); <strong>TM hiển bé</strong> đi <strong>sau mắt cá ngoài</strong> (đổ TM khoeo).</li>
+          </ul>
+        </div>
+
+        <div class="guide-block">
+          <h3>2. Hệ ĐM Cảnh, ĐM Dưới đòn, Bao cảnh &amp; Đám rối cổ (Phần 3 &amp; 6)</h3>
+          <ul class="guide-list">
+            <li><strong>ĐM cảnh chung:</strong> phải tách từ <strong>thân ĐM cánh tay đầu</strong>; trái tách từ <strong>cung ĐM chủ</strong> (dài hơn vì có đoạn ngực). Chia đôi thành cảnh trong &amp; cảnh ngoài ngang <strong>bờ trên sụn giáp (C4)</strong>.</li>
+            <li><strong>Bao cảnh:</strong> <strong>ĐM cảnh chung (trong) + TM cảnh trong (ngoài) + TK X (sau giữa)</strong>. Phía sau bao cảnh là <strong>thân giao cảm cổ</strong>; phía trong sau khí–thực quản là <strong>TK quặt ngược thanh quản</strong>.</li>
+            <li><strong>ĐM cảnh trong:</strong> <em>không cho nhánh ở cổ</em> → ống cảnh → lỗ rách → <strong>xoang hang</strong> (<strong>ĐM cảnh trong &amp; TK VI ở giữa</strong>; TK III, IV, V1, V2 ở thành ngoài) → 4 nhánh tận (<strong>não trước</strong> nuôi mặt trong, <strong>não giữa</strong> nuôi mặt trên ngoài). <strong>ĐM đốt sống</strong> (nhánh <strong>ĐM dưới đòn</strong>) → ĐM nền → mặt dưới não, thùy chẩm, tiểu não.</li>
+            <li><strong>ĐM cảnh ngoài:</strong> chia 2 nhánh tận (<strong>ĐM hàm</strong> → ĐM màng não giữa; <strong>ĐM thái dương nông</strong>) ngang <strong>cổ lồi cầu hàm dưới</strong>. <strong>6 nhánh bên:</strong> giáp trên, lưỡi, mặt, chẩm, tai sau, hầu lên.</li>
+            <li><strong>Đám rối cổ (C1–C4):</strong> nhánh nông thoát ở <strong>điểm Erb</strong> (bờ sau giữa ức–đòn–chũm); <strong>quai cổ</strong> vận động cơ dưới móng; <strong>TK hoành (C3–C5)</strong> đi trước cơ bậc thang trước vận động <strong>cơ hoành</strong>. <em>Đám rối cánh tay: C5–T1; chi dưới: thắt lưng–cùng.</em></li>
+          </ul>
+        </div>
+
+        <div class="guide-block">
+          <h3>3. Mũi – Xoang – Hầu – Thanh quản – Tuyến giáp (Phần 4 &amp; 7 — 119 câu)</h3>
+          <ul class="guide-list">
+            <li><strong>Đường hô hấp trên:</strong> gồm <strong>mũi, hầu, thanh quản</strong>. <strong>Tiền đình mũi</strong> (da &amp; lông) → thềm mũi. <strong>Vách mũi</strong> tạo bởi <strong>mảnh thẳng xương sàng + xương lá mía</strong>. Có <strong>3 xương xoăn mũi</strong> &amp; <strong>3 ngách mũi</strong>. Cảm giác: mùi (<strong>TK I</strong>), đau/chung (<strong>V1–V2</strong>). <em>Lưu ý đề cũ: sàng sau &amp; bướm hay gộp chung vào ngách mũi trên (sách mới tách xoang bướm ở ngách bướm–sàng).</em></li>
+            <li><strong>Hầu</strong> (~12–14 cm, 3 đoạn: hầu mũi, hầu miệng, hầu thanh quản): thành trên hầu mũi (<strong>hạnh nhân hầu</strong>), thành bên hầu mũi (<strong>lỗ hầu vòi tai + hạnh nhân vòi</strong>), thành dưới hầu mũi (<strong>khẩu cái mềm</strong>), thành bên hầu miệng (<strong>hạnh nhân khẩu cái / Amidan</strong> giữa 2 cung), thành trước hầu miệng (<strong>eo họng &amp; hạnh nhân lưỡi</strong>).</li>
+            <li><strong>Thanh quản</strong> (C4–C6, nam ~4,4 cm): 3 sụn đơn (<strong>giáp</strong> — góc nam ~90°, <strong>nhẫn</strong>, <strong>nắp thanh môn</strong>) + 3 sụn đôi (<strong>phễu</strong>, sừng, chêm). Dây thanh âm căng <strong>sụn giáp → sụn phễu</strong>; khoang giữa nếp tiền đình &amp; nếp thanh âm = <strong>thanh thất</strong>. Cơ <strong>mở thanh môn duy nhất</strong> = <strong>cơ nhẫn–phễu sau</strong>. Cảm giác nửa trên: <strong>TK thanh quản trên</strong> <em>(tổn thương → nuốt sặc)</em>; nửa dưới: <strong>TK quặt ngược</strong> <em>(tổn thương → khàn giọng)</em>.</li>
+            <li><strong>Tuyến giáp &amp; Cận giáp:</strong> tuyến giáp là <strong>tuyến nội tiết lớn nhất</strong> (eo trước vòng khí quản 2–4; ĐM giáp trên từ cảnh ngoài, giáp dưới từ thân giáp–cổ). Mặt sau có <strong>4 tuyến cận giáp</strong> <em>(cắt nhầm → hạ calci huyết, co giật tetany)</em>.</li>
+          </ul>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>4 Khe cơ khít hầu</th><th>Thành phần đi qua</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Nền sọ – khít hầu trên</strong></td><td><strong>Vòi tai + cơ nâng màn hầu</strong></td></tr>
+                <tr><td><strong>Khít hầu trên – giữa</strong></td><td><strong>Cơ trâm–hầu + TK IX</strong></td></tr>
+                <tr><td><strong>Khít hầu giữa – dưới</strong></td><td><strong>Nhánh trong TK thanh quản trên + ĐM thanh quản trên</strong></td></tr>
+                <tr><td><strong>Dưới khít hầu dưới</strong></td><td><strong>TK thanh quản quặt ngược + ĐM thanh quản dưới</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="guide-block">
+          <h3>4. Ổ miệng (Răng), Mắt &amp; 6 Thành Hòm nhĩ (Phần 5 &amp; 8 — 41 câu)</h3>
+          <ul class="guide-list">
+            <li><strong>Ổ miệng &amp; Răng:</strong> <strong>răng sữa (20 cái)</strong> mọc <strong>6–30 tháng</strong>; <strong>răng vĩnh viễn (32 cái)</strong> thay <strong>6–12 tuổi</strong>. Thành trên ổ miệng = <strong>khẩu cái cứng &amp; mềm</strong>; nền miệng = <strong>cơ hàm–móng &amp; cằm–móng</strong>.</li>
+            <li><strong>4 thành hốc mắt:</strong> trên (<strong>xương trán</strong>), dưới (<strong>xương hàm trên</strong>), trong (<strong>xương sàng &amp; xương lệ</strong>), ngoài (<strong>xương gò má</strong> + cánh lớn bướm).</li>
+            <li><strong>Võng mạc &amp; Thủy dịch:</strong> <strong>điểm vàng</strong> tập trung nhiều tế bào thị giác nhất (<strong>trục thị giác</strong> đi qua); <strong>đĩa thị (điểm mù)</strong> không có tế bào thị giác, tập trung sợi TK thị giác. <strong>Thể mi</strong> tiết <strong>thủy dịch</strong> (hậu phòng → qua <strong>đồng tử</strong> → tiền phòng → <strong>góc mống mắt–giác mạc / ống Schlemm</strong>) &amp; điều tiết <strong>thấu kính</strong>. <strong>Thể thủy tinh</strong> trong, sệt làm căng nhãn cầu.</li>
+            <li><strong>Tai ngoài:</strong> <strong>loa tai</strong> (thu âm), <strong>ống tai ngoài</strong> (hình chữ S dẫn âm tới màng nhĩ).</li>
+          </ul>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>6 Thành hòm nhĩ (Tai giữa)</th><th>Liên quan trực tiếp</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Thành trên (trần)</strong></td><td><strong>Não</strong> (hố sọ giữa)</td></tr>
+                <tr><td><strong>Thành dưới (sàn)</strong></td><td><strong>TM cảnh trong</strong></td></tr>
+                <tr><td><strong>Thành trước</strong></td><td><strong>ĐM cảnh trong &amp; vòi tai</strong></td></tr>
+                <tr><td><strong>Thành sau</strong></td><td><strong>Xoang chũm</strong></td></tr>
+                <tr><td><strong>Thành ngoài</strong></td><td><strong>Màng nhĩ</strong></td></tr>
+                <tr><td><strong>Thành trong</strong></td><td><strong>Mê đạo</strong> (tai trong)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="guide-cta">
+          <button type="button" class="btn" id="guide-to-fdi">Luyện 52 răng FDI</button>
+          <button type="button" class="btn btn-accent" data-jump-mcq="practice:all">
+            <span>Luyện ngay 210 câu Phần 3–8</span>
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
           </button>
         </div>
@@ -2324,6 +2420,10 @@ document.querySelectorAll("[data-jump-mcq]").forEach(btn => {
 
 document.getElementById("guide-to-ospe").addEventListener("click", () => {
   switchTab("ospe");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+document.getElementById("guide-to-fdi").addEventListener("click", () => {
+  switchTab("fdi");
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
